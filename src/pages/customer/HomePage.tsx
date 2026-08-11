@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import PromotionCarousel from "../../components/PromotionCarousel";
 import QuickCategories from "../../components/QuickCategories";
@@ -78,7 +78,7 @@ export function HomePage() {
 
   // Load products based on filters
   const loadProducts = useCallback(
-    async (pageNumber: number) => {
+    async (pageNumber: number, isAppend: boolean = false) => {
       setLoading(true);
       try {
         const result = await customerApi.searchProductsPage({
@@ -105,7 +105,7 @@ export function HomePage() {
           sold: 0,
         }));
 
-        setProducts(mapped);
+        setProducts((prev) => (isAppend ? [...prev, ...mapped] : mapped));
         setTotalPages(result.totalPages);
         setTotalElements(result.totalElements);
         setPage(pageNumber);
@@ -119,8 +119,25 @@ export function HomePage() {
   );
 
   useEffect(() => {
-    loadProducts(0);
+    loadProducts(0, false);
   }, [loadProducts]);
+
+  const observer = useRef<IntersectionObserver | null>(null);
+  const lastElementRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (loading) return;
+      if (observer.current) observer.current.disconnect();
+
+      observer.current = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting && page < totalPages - 1) {
+          loadProducts(page + 1, true);
+        }
+      });
+
+      if (node) observer.current.observe(node);
+    },
+    [loading, page, totalPages, loadProducts],
+  );
 
   const updateFilter = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams);
@@ -314,28 +331,20 @@ export function HomePage() {
           </div>
         ) : (
           <>
-            <ProductFeed products={products} loading={loading} />
+            <ProductFeed products={products} loading={loading && products.length === 0} />
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="mx-auto flex max-w-4xl items-center justify-center gap-2 px-4 pb-8 sm:px-6">
-                <button
-                  onClick={() => loadProducts(page - 1)}
-                  disabled={page <= 0 || loading}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Trước
-                </button>
-                <span className="rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700">
-                  {page + 1} / {totalPages}
-                </span>
-                <button
-                  onClick={() => loadProducts(page + 1)}
-                  disabled={page >= totalPages - 1 || loading}
-                  className="btn-primary"
-                >
-                  Tiếp
-                </button>
+            {/* Infinite Scroll trigger */}
+            {page < totalPages - 1 && (
+              <div ref={lastElementRef} className="mx-auto flex h-20 max-w-4xl items-center justify-center px-4 pb-8 sm:px-6">
+                {loading && (
+                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--color-primary)] border-t-transparent"></div>
+                )}
+              </div>
+            )}
+            
+            {page >= totalPages - 1 && products.length > 0 && (
+              <div className="mx-auto flex max-w-4xl justify-center py-6 text-sm text-slate-500">
+                Bạn đã xem hết sản phẩm
               </div>
             )}
           </>
