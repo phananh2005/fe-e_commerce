@@ -14,6 +14,7 @@ import {
   type StaffOrder,
   type OrderStatus,
   type StaffOrderItem,
+  type AdminOrderDetailResponse,
 } from "../../lib/adminApi";
 import { formatCurrency, formatDateTime } from "../../lib/format";
 import { translateError, translateOrderStatus } from "../../lib/i18n";
@@ -100,7 +101,7 @@ export function OrdersPage() {
   const [cancelReason, setCancelReason] = useState("");
 
   // Order detail modal state
-  const [detailOrder, setDetailOrder] = useState<StaffOrder | null>(null);
+  const [detailOrder, setDetailOrder] = useState<AdminOrderDetailResponse | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState<OrderStatus | "CANCELLED_MODAL" | null>(null);
 
@@ -335,7 +336,7 @@ export function OrdersPage() {
       {/* Order Detail Modal */}
       <Modal
         open={!!detailOrder || detailLoading}
-        title={detailOrder ? `Chi tiết đơn hàng ${detailOrder.orderCode ? '#' + detailOrder.orderCode : '#' + detailOrder.orderUuid}` : "Đang tải..."}
+        title={detailOrder ? `Chi tiết đơn hàng #${detailOrder.orderUuid.substring(0, 8).toUpperCase()}` : "Đang tải..."}
         description={detailOrder?.createdAt ? `Tạo lúc ${formatDateTime(detailOrder.createdAt as string)}` : undefined}
         onClose={() => setDetailOrder(null)}
         className="max-w-5xl"
@@ -362,13 +363,12 @@ export function OrdersPage() {
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-1">
                 <p className="text-sm font-semibold text-slate-700">Thông tin khách hàng</p>
                 <p className="text-sm text-slate-600">Mã khách hàng: {detailOrder.userUuid ?? 'N/A'}</p>
-                {(detailOrder.username || detailOrder.userName) && <p className="text-sm text-slate-600">Tài khoản: {detailOrder.userName || detailOrder.username}</p>}
-                {detailOrder.userEmail && <p className="text-sm text-slate-600">Email: {detailOrder.userEmail}</p>}
+                {detailOrder.username && <p className="text-sm text-slate-600">Tài khoản: {detailOrder.username}</p>}
               </div>
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-1">
                 <p className="text-sm font-semibold text-slate-700">Thông tin nhận hàng</p>
-                <p className="text-sm text-slate-600">{detailOrder.addressInfo?.fullName || detailOrder.fullName} · {detailOrder.addressInfo?.phoneNumber || detailOrder.phoneNumber}</p>
-                <p className="text-sm text-slate-500">{detailOrder.addressInfo?.shippingAddress || detailOrder.shippingAddress}</p>
+                <p className="text-sm text-slate-600">{detailOrder.addressInfo?.fullName} · {detailOrder.addressInfo?.phoneNumber}</p>
+                <p className="text-sm text-slate-500">{detailOrder.addressInfo?.shippingAddress}</p>
               </div>
             </div>
 

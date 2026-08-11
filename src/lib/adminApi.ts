@@ -63,23 +63,17 @@ export interface RevenueReport {
 }
 
 export interface AdminUser {
-  id: number;
   uuid: string;
   username: string;
   email: string | null;
   fullName: string | null;
   phoneNumber: string | null;
-  address: string | null;
   roles: string[];
   isEnabled: boolean;
   createdAt?: string;
-  createdBy?: string | null;
-  modifiedAt?: string;
-  modifiedBy?: string | null;
 }
 
 export interface StaffCustomerInfo {
-  id: number;
   uuid: string;
   username: string;
   email: string | null;
@@ -95,14 +89,10 @@ export interface StaffCustomerInfo {
 }
 
 export interface AdminProduct {
-  id: number;
   uuid: string;
   name: string;
-  description?: string | null;
   avatarUrl: string | null;
   status: string;
-  categoryName?: string | null;
-  brandName?: string | null;
   createdAt?: string | null;
   createdBy?: string | null;
   modifiedAt?: string | null;
@@ -134,50 +124,23 @@ export interface Category {
 }
 
 export interface StaffOrderItem {
-  uuid: string;
-  productId: number;
   productUuid: string;
-  variantUuid?: string;
   productName: string;
   skuCode: string;
   quantity: number;
   price: number;
-  variantImageUrl?: string;
+  variantImageUrl: string;
 }
 
 export interface StaffOrder {
-  orderId: number;
   orderUuid: string;
-  orderCode?: string;
-  userId?: number | null;
-  userUuid?: string | null;
+  userUuid: string;
+  username: string;
   totalPrice: number;
-  createdAt?: string;
-  
-  // Fields present in detail but removed in search
-  fullName?: string;
-  phoneNumber?: string;
-  shippingAddress?: string;
-  addressInfo?: {
-    fullName: string;
-    phoneNumber: string;
-    shippingAddress: string;
-  };
-  shippingFee?: number;
-  status?: string;
-  isPaid?: boolean;
-  paymentMethod?: string;
-  paymentDate?: string | null;
-  modifiedAt?: string;
-  createdBy?: string | null;
-  modifiedBy?: string | null;
-  
-  // Fields added in V1.0.3 and V1.2.1
-  cancellationReason?: string;
-  username?: string | null;
-  userName?: string; // V1.2.1
-  userEmail?: string; // V1.2.1
-  items?: StaffOrderItem[];
+  status: string;
+  createdAt: string;
+  modifiedAt: string;
+  items: StaffOrderItem[];
 }
 
 export type ProductStatus = "ACTIVE" | "INACTIVE" | "DRAFT";
@@ -403,7 +366,6 @@ export function updateProduct(
 
 /** Từ GET /management/product/{id} — theo api-docs.json */
 export interface ProductDetailResponseForManagement {
-  id: number;
   uuid: string;
   name: string;
   description: string | null;
@@ -415,9 +377,6 @@ export interface ProductDetailResponseForManagement {
   createdAt: string | null;
   modifiedBy: string | null;
   modifiedAt: string | null;
-  /** Không có trong api-docs nhưng có thể backend vẫn trả về */
-  categoryName?: string | null;
-  brandName?: string | null;
 }
 
 export function getProductDetail(token: string, productUuid: string) {
@@ -439,7 +398,7 @@ export function updateProductStatus(
 
 export function updateUserRole(
   token: string,
-  body: { userId: number; roleNames: string[] },
+  body: { userUuid: string; roleNames: string[] },
 ) {
   return requestJson<void>("/management/users/update-role", {
     method: "PATCH",
@@ -479,10 +438,10 @@ export function createUser(
 
 export function updateUserStatus(
   token: string,
-  userId: number,
+  userUuid: string,
   status: UserStatus,
 ) {
-  return requestJson<void>(`/management/users/${userId}/${status}`, {
+  return requestJson<void>(`/management/users/${userUuid}/${status}`, {
     method: "PATCH",
     token,
   });
@@ -529,8 +488,8 @@ export function searchUsers(
   );
 }
 
-export function getStaffCustomerInfo(token: string, id: number) {
-  return requestJson<StaffCustomerInfo>(`/management/users/info/${id}`, {
+export function getStaffCustomerInfo(token: string, userUuid: string) {
+  return requestJson<StaffCustomerInfo>(`/management/users/info/${userUuid}`, {
     token,
   });
 }
@@ -640,9 +599,27 @@ export function searchOrders(
     { token },
   );
 }
+export interface AdminOrderDetailResponse {
+  orderUuid: string;
+  userUuid: string;
+  username: string;
+  createdAt: string;
+  modifiedAt: string;
+  createdBy: string;
+  modifiedBy: string;
+  addressInfo: { fullName: string; phoneNumber: string; shippingAddress: string };
+  isPaid: boolean;
+  paymentDate: string | null;
+  paymentMethod: string;
+  shippingFee: number;
+  status: string;
+  totalPrice: number;
+  cancellationReason: string;
+  items: StaffOrderItem[];
+}
 
 export function getOrderDetail(token: string, orderUuid: string) {
-  return requestJson<StaffOrder>(`/management/order/${orderUuid}`, { token });
+  return requestJson<AdminOrderDetailResponse>(`/management/order/${orderUuid}`, { token });
 }
 
 /** Từ GET /management/product/{productId}/variants
@@ -698,14 +675,14 @@ export function getProductVariantsSummary(token: string, productUuid: string) {
   return requestJson<{
     productUuid: string;
     variants: Array<{
-      variantId: number;
+      variantUuid: string;
       skuCode: string;
       stockQuantity: number;
       price: number;
       status?: string;
       avatarImageUrl: string | null;
     }>;
-  }>(`/management/product//variants/summary`, { token });
+  }>(`/management/product/${productUuid}/variants/summary`, { token });
 }
 
 export interface RoleOption {

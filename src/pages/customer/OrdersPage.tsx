@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { getMyOrders } from "../../lib/customerApi";
 import type { OrderSummaryResponse } from "../../lib/customerApi";
-import { formatCurrency, formatDateTime } from "../../lib/format";
+import { formatCurrency } from "../../lib/format";
 import { translateError, translateOrderStatus } from "../../lib/i18n";
 
 const STATUS_BADGE: Record<string, string> = {
@@ -139,13 +139,8 @@ export function OrdersPage() {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-sm font-medium text-slate-500">
-                    Đơn hàng #{order.orderCode || order.orderUuid}
+                    Đơn hàng #{order.orderUuid.substring(0, 8).toUpperCase()}
                   </p>
-                  {order.createdAt && (
-                    <p className="text-xs text-slate-400 mt-0.5 mb-1">
-                      {formatDateTime(order.createdAt)}
-                    </p>
-                  )}
                   <p className="text-base font-semibold text-slate-900">
                     {formatCurrency(order.totalPrice, "VND")}
                   </p>

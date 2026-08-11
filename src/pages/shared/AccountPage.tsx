@@ -10,7 +10,7 @@ import {
   type UserProfile,
   type OrderSummaryResponse,
 } from "../../lib/customerApi";
-import { formatCurrency, formatDateTime } from "../../lib/format";
+import { formatCurrency } from "../../lib/format";
 import { translateError, translateRole } from "../../lib/i18n";
 import { Modal } from "../../components/Modal";
 
@@ -192,10 +192,13 @@ function AccountContent() {
         oldPassword,
         newPassword,
       });
-      toast.show("Đổi mật khẩu thành công");
+      toast.show("Đổi mật khẩu thành công. Vui lòng đăng nhập lại.");
       setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
+      setTimeout(() => {
+        handleLogout();
+      }, 1500);
     } catch (err) {
       toast.show(translateError(err), "error");
     } finally {
@@ -507,10 +510,10 @@ function AccountContent() {
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm font-medium text-slate-500">
-                          Đơn #{order.orderCode || order.orderUuid}
+                          Đơn #{order.orderUuid.substring(0, 8).toUpperCase()}
                         </p>
                         <p className="text-base font-semibold text-slate-900">
-                          {formatDateTime(order.createdAt)}
+                          {formatCurrency(order.totalPrice, "VND")}
                         </p>
                       </div>
                       <span

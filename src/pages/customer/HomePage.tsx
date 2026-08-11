@@ -59,9 +59,11 @@ export function HomePage() {
           image:
             p.avatarUrl || `https://picsum.photos/seed/p${p.productUuid}/400/400`,
           title: p.productName,
-          price: p.minPrice
-            ? `₫${Number(p.minPrice).toLocaleString("vi-VN")}`
-            : "₫0",
+          price: p.maxPrice && p.maxPrice !== p.minPrice
+            ? `₫${Number(p.minPrice).toLocaleString("vi-VN")} - ₫${Number(p.maxPrice).toLocaleString("vi-VN")}`
+            : p.minPrice
+              ? `₫${Number(p.minPrice).toLocaleString("vi-VN")}`
+              : "₫0",
           originalPrice: undefined,
           discountPercent: undefined,
           rating: 4.5,
@@ -92,9 +94,11 @@ export function HomePage() {
           image:
             p.avatarUrl || `https://picsum.photos/seed/p${p.productUuid}/400/400`,
           title: p.productName,
-          price: p.minPrice
-            ? `₫${Number(p.minPrice).toLocaleString("vi-VN")}`
-            : "₫0",
+          price: p.maxPrice && p.maxPrice !== p.minPrice
+            ? `₫${Number(p.minPrice).toLocaleString("vi-VN")} - ₫${Number(p.maxPrice).toLocaleString("vi-VN")}`
+            : p.minPrice
+              ? `₫${Number(p.minPrice).toLocaleString("vi-VN")}`
+              : "₫0",
           originalPrice: undefined,
           discountPercent: undefined,
           rating: 4.5,

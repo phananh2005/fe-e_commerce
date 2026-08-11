@@ -7,7 +7,7 @@ import { getStaffCustomerInfo, updateUserRole, updateUserStatus, type StaffCusto
 import { translateError, translateRole } from "../../lib/i18n";
 import { formatDateTime } from "../../lib/format";
 
-export function UserDetailModal({ userId, onClose, onRefreshList }: { userId: number; onClose: () => void; onRefreshList?: () => void }) {
+export function UserDetailModal({ userUuid, onClose, onRefreshList }: { userUuid: string; onClose: () => void; onRefreshList?: () => void }) {
   const { session } = useAuth();
   const token = session?.tokens.accessToken;
   const toast = useToast();
@@ -24,7 +24,7 @@ export function UserDetailModal({ userId, onClose, onRefreshList }: { userId: nu
     if (!token || !user) return;
     setUpdatingStatus(true);
     try {
-      await updateUserStatus(token, user.id, user.isEnabled ? "inactive" : "active");
+      await updateUserStatus(token, user.uuid, user.isEnabled ? "inactive" : "active");
       toast.show(user.isEnabled ? "Đã vô hiệu hóa tài khoản" : "Đã kích hoạt tài khoản", "success");
       setRefreshTick(t => t + 1);
       if (onRefreshList) onRefreshList();
@@ -36,13 +36,13 @@ export function UserDetailModal({ userId, onClose, onRefreshList }: { userId: nu
   };
 
   useEffect(() => {
-    if (!token || !userId) return;
+    if (!token || !userUuid) return;
     let active = true;
     const load = async () => {
       setLoading(true);
       setError("");
       try {
-        const data = await getStaffCustomerInfo(token, userId);
+        const data = await getStaffCustomerInfo(token, userUuid);
         if (active) {
           setUser(data);
           setEditRoles(data.roles);
@@ -62,7 +62,7 @@ export function UserDetailModal({ userId, onClose, onRefreshList }: { userId: nu
     };
     void load();
     return () => { active = false; };
-  }, [token, userId, refreshTick, onClose, toast]);
+  }, [token, userUuid, refreshTick, onClose, toast]);
 
   const hasRoleChanges = user && (
     editRoles.length !== user.roles.length || 
@@ -79,7 +79,7 @@ export function UserDetailModal({ userId, onClose, onRefreshList }: { userId: nu
 
     setSavingRoles(true);
     try {
-      await updateUserRole(token, { userId: user.id, roleNames: editRoles });
+      await updateUserRole(token, { userUuid: user.uuid, roleNames: editRoles });
       toast.show("Cập nhật vai trò thành công", "success");
       setRefreshTick(t => t + 1);
       if (onRefreshList) onRefreshList();

@@ -159,6 +159,18 @@ export async function authRequest<T>(
   try {
     return await rawRequest<T>(path, { ...options, token });
   } catch (error) {
+    const isAccountDisabled =
+      error instanceof ApiError &&
+      (error.message === "ACCOUNT_DISABLED" ||
+        error.message === "USER_NOT_FOUND" ||
+        error.message.includes("ACCOUNT_DISABLED"));
+
+    if (isAccountDisabled) {
+      clearStoredSession();
+      window.location.href = "/login";
+      throw error;
+    }
+
     const isAuthError = error instanceof ApiError && error.status === 401;
     if (!isAuthError) throw error;
 
@@ -214,20 +226,20 @@ export function register(payload: {
   phoneNumber?: string;
   address?: string;
 }) {
-  return rawRequest<void>("/auth/register", {
+  return rawRequest<{ registrationToken: string }>("/auth/register", {
     method: "POST",
     body: payload,
   });
 }
 
-export function verifySms(payload: { phoneNumber: string; idToken: string }) {
+export function verifySms(payload: { phoneNumber: string; idToken: string; registrationToken: string }) {
   return rawRequest<void>("/auth/verify-sms", {
     method: "POST",
     body: payload,
   });
 }
 
-export function resendOtp(payload: { phoneNumber: string }) {
+export function resendOtp(payload: { phoneNumber: string; registrationToken: string }) {
   return rawRequest<void>("/auth/resend-otp", {
     method: "POST",
     body: payload,

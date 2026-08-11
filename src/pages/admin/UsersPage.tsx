@@ -78,7 +78,7 @@ export function UsersPage() {
   const [error, setError] = useState("");
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [detailUserId, setDetailUserId] = useState<number | null>(null);
+  const [detailUserId, setDetailUserId] = useState<string | null>(null);
   const [createData, setCreateData] = useState({
     username: "", password: "", email: "", fullName: "", phoneNumber: "", address: "", roles: ["ROLE_CUSTOMER"]
   });
@@ -162,7 +162,7 @@ export function UsersPage() {
   const toggleStatus = useCallback(async (user: AdminUser) => {
     if (!token) return;
     try {
-      await updateUserStatus(token, user.id, user.isEnabled ? "inactive" : "active");
+      await updateUserStatus(token, user.uuid, user.isEnabled ? "inactive" : "active");
       toast.show(`Đã ${user.isEnabled ? "vô hiệu hóa" : "kích hoạt"} tài khoản`, "success");
       reload();
     } catch (err) {
@@ -217,7 +217,7 @@ export function UsersPage() {
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap gap-2">
             {canViewDetails && (
-              <button type="button" onClick={() => setDetailUserId(user.id)} className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"><Eye className="h-3.5 w-3.5" /> Chi tiết</button>
+              <button type="button" onClick={() => setDetailUserId(user.uuid)} className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"><Eye className="h-3.5 w-3.5" /> Chi tiết</button>
             )}
             {!user.roles.includes("ROLE_SUPER_ADMIN") && (
               <button type="button" onClick={() => void toggleStatus(user)} className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"><Power className="h-3.5 w-3.5" /> {user.isEnabled ? "Vô hiệu" : "Kích hoạt"}</button>
@@ -418,7 +418,7 @@ export function UsersPage() {
     </Modal>
     {detailUserId && (
       <UserDetailModal
-        userId={detailUserId}
+        userUuid={detailUserId}
         onClose={() => setDetailUserId(null)}
         onRefreshList={() => setRefreshTick(t => t + 1)}
       />

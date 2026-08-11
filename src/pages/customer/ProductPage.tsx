@@ -10,7 +10,7 @@ import { useNavigate, useParams, Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import * as customerApi from "../../lib/customerApi";
-import type { ProductDetail, ProductVariant } from "../../lib/customerApi";
+import type { ProductDetail } from "../../lib/customerApi";
 import { useCart } from "../../context/CartContext";
 import { useToast } from "../../context/ToastContext";
 import { formatCurrency } from "../../lib/format";
@@ -90,9 +90,7 @@ export default function ProductPage() {
   }, [selectedVariant]);
 
   const stock = selectedVariant?.stockQuantity ?? 0;
-  const price =
-    selectedVariant?.variantPrice ?? product?.minPrice ?? 0;
-  const maxPrice = product?.maxPrice;
+  const price = selectedVariant?.variantPrice ?? product?.minPrice ?? 0;
 
   const requireAuth = () => {
     if (status !== "authenticated" || !session?.tokens?.accessToken) {
@@ -337,11 +335,6 @@ export default function ProductPage() {
             <div className="text-2xl font-extrabold text-[var(--color-primary)]">
               {formatCurrency(price, "VND")}
             </div>
-            {maxPrice && maxPrice !== price && (
-              <div className="text-sm text-slate-400 line-through">
-                {formatCurrency(maxPrice, "VND")}
-              </div>
-            )}
           </div>
 
           {/* Variant selectors */}

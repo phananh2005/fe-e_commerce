@@ -68,3 +68,12 @@ Lịch sử cập nhật API và hướng dẫn cho Frontend.
 | V3.5.0 | 2026-07-29 | [Xóa các trường ID cũ khỏi Management Order Response](V3_5_0__remove_ids_from_management_order_response.md) | Có |
 | V3.6.0 | 2026-07-29 | [Xóa trường id khỏi Management Product Search Response](V3_6_0__remove_id_from_management_product_search_response.md) | Có |
 | V3.7.0 | 2026-07-29 | [Cập nhật Management User API sử dụng UUID](V3_7_0__update_management_user_api_use_uuid.md) | Có |
+| V3.8.0 | 2026-07-31 | [Bổ sung kiểm tra token type trong JWT Decoder](V3_8_0__add_token_type_validation_to_jwt_decoder.md) | Có |
+| V3.8.1 | 2026-08-01 | [Xóa trường roles khỏi Refresh Token payload](V3_8_1__remove_roles_from_refresh_token_payload.md) | Không |
+| V3.8.2 | 2026-08-01 | [Thêm kiểm tra trạng thái user khi validate token](V3_8_2__add_user_status_validation_to_jwt_decoder.md) | Không |
+| V3.8.3 | 2026-08-01 | [Sửa lỗi TOCTOU - đổi cơ chế lưu Redis bằng registrationToken](V3_8_3__fix_registration_toctou_vulnerability.md) | Có |
+| V3.8.4 | 2026-08-02 | [Vô hiệu hóa refresh token khi đổi mật khẩu](V3_8_4__invalidate_refresh_tokens_on_password_change.md) | Có |
+| V3.8.5 | 2026-08-02 | [Sử dụng Elasticsearch cho tìm kiếm sản phẩm của khách hàng](V3_8_5__use_elasticsearch_for_customer_product_search.md) | Không |
+| V3.8.6 | 2026-08-04 | [Cải thiện tìm kiếm sản phẩm với Fuzziness và đa ngôn ngữ](V3_8_6__enhance_customer_product_search_with_fuzziness.md) | Không |
+| V3.8.7 | 2026-08-04 | [Thêm trọng số (boosting) cho tìm kiếm sản phẩm](V3_8_7__add_boosting_weights_to_customer_product_search.md) | Không |
+| V3.8.8 | 2026-08-06 | [Thêm kiểm tra trùng lặp vào API xác thực SMS OTP](V3_8_8__add_duplicate_checks_to_verify_sms.md) | Có |

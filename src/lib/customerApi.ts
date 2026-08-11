@@ -27,7 +27,6 @@ export interface BrandItem {
 }
 
 export interface ProductShort {
-  productId: number;
   productUuid: string;
   productName: string;
   minPrice?: number;
@@ -93,7 +92,7 @@ export interface VariantAttribute {
 }
 
 export interface VariantImage {
-  imageId: number;
+  imageUuid: string;
   imageUrl: string;
   isAvatar: boolean;
 }
@@ -108,7 +107,6 @@ export interface ProductVariant {
 }
 
 export interface ProductDetail {
-  productId: number;
   productUuid: string;
   productName: string;
   productDescription?: string;
@@ -121,23 +119,27 @@ export interface ProductDetail {
   maxPrice?: number;
   status?: string;
   variants?: ProductVariant[];
+  createdAt?: string;
+  modifiedAt?: string;
+  createdBy?: string;
+  modifiedBy?: string;
 }
 
-export async function getProduct(id: number | string): Promise<ProductDetail | null> {
-  return await safeJson<ProductDetail>(`/product/${id}`);
+export async function getProduct(uuid: string): Promise<ProductDetail | null> {
+  return await safeJson<ProductDetail>(`/product/${uuid}`);
 }
 
 export interface CartApiItem {
-  cartItemId?: number;
+  cartItemUuid?: string;
   productUuid?: string;
   productName?: string;
+  productStatus?: string;
   currentVariantUuid?: string;
   variantSkuCode?: string;
   variantImageUrl?: string;
   variantPrice?: number;
   stockQuantity?: number;
   cartItemQuantity?: number;
-  quantity?: number;
 }
 
 export async function getCartItems(
@@ -259,58 +261,38 @@ export async function checkout(token: string, payload: CheckoutPayload) {
 }
 
 export interface OrderItem {
-  productId: number;
-  productUuid?: string;
+  productUuid: string;
   productName: string;
   skuCode: string;
   quantity: number;
   price: number;
-  variantImageUrl?: string;
+  variantImageUrl: string;
 }
 
 export interface OrderSummaryResponse {
   orderUuid: string;
-  orderCode?: string;
   status: string;
   totalPrice: number;
-  createdAt: string;
-  items: Array<{
-    productUuid: string;
-    variantUuid: string;
-    productName: string;
-    variantImageUrl?: string;
-    price: number;
-    quantity: number;
-  }>;
+  items: OrderItem[];
 }
 
 export interface OrderDetailResponse {
   orderUuid: string;
-  orderCode?: string;
-  addressInfo?: { fullName: string; phoneNumber: string; shippingAddress: string };
-  isPaid?: boolean;
-  paymentDate?: string | null;
-  modifiedAt?: string;
-  userId?: number;
-  userUuid?: string;
+  userUuid: string;
+  username: string;
+  createdAt: string;
+  modifiedAt: string;
+  createdBy: string;
+  modifiedBy: string;
+  addressInfo: { fullName: string; phoneNumber: string; shippingAddress: string };
+  isPaid: boolean;
+  paymentDate: string | null;
+  paymentMethod: string;
+  shippingFee: number;
   status: string;
   totalPrice: number;
-  shippingFee: number;
-  discount: number;
-  shippingAddress: string;
-  phoneNumber: string;
-  paymentMethod: string;
-  cancellationReason?: string;
-  createdAt: string;
-  items: Array<{
-    productUuid: string;
-    variantUuid: string;
-    productName: string;
-    skuCode?: string;
-    variantImageUrl?: string;
-    price: number;
-    quantity: number;
-  }>;
+  cancellationReason: string;
+  items: OrderItem[];
 }
 
 export async function getMyOrders(

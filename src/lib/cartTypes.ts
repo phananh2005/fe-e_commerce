@@ -9,8 +9,10 @@ export interface CartItem {
   variantPrice: number;
   stockQuantity: number;
   cartItemQuantity: number;
-  shopId?: number; // optional shop/seller id
-  shopName?: string; // optional shop name
+  // --- Frontend-only UI fields ---
+  // These fields are not returned by the API but are used by the UI for rendering
+  shopId?: number; 
+  shopName?: string; 
   color?: string;
   storage?: string;
 }

@@ -25,6 +25,7 @@ export function RegisterPage() {
   const [step, setStep] = useState<1 | 2>(1);
   const [otp, setOtp] = useState("");
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
+  const [registrationToken, setRegistrationToken] = useState("");
 
   const { status } = useAuth();
   const navigate = useNavigate();
@@ -42,7 +43,7 @@ export function RegisterPage() {
     try {
       const formattedPhone = phoneNumber.trim().replace(/^0/, "+84");
 
-      await register({
+      const response = await register({
         username: username.trim(),
         password,
         fullName: fullName.trim(),
@@ -50,6 +51,7 @@ export function RegisterPage() {
         email: email.trim() || undefined,
         address: address.trim() || undefined,
       });
+      setRegistrationToken(response.registrationToken);
 
       if (!window.recaptchaVerifier) {
         window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
@@ -73,7 +75,7 @@ export function RegisterPage() {
     try {
       const formattedPhone = phoneNumber.trim().replace(/^0/, "+84");
       
-      await resendOtp({ phoneNumber: formattedPhone });
+      await resendOtp({ phoneNumber: formattedPhone, registrationToken });
       
       if (!window.recaptchaVerifier) {
         window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
@@ -110,12 +112,26 @@ export function RegisterPage() {
       await verifySms({
         phoneNumber: formattedPhone,
         idToken,
+        registrationToken,
       });
 
       toast.show("Xác thực và đăng ký thành công!", "success");
       navigate("/login", { replace: true });
-    } catch (err) {
-      setError(translateError(err));
+    } catch (err: any) {
+      const msg = err?.message;
+      if (
+        msg === "USERNAME_ALREADY_EXISTS" ||
+        msg === "EMAIL_ALREADY_EXISTS" ||
+        msg === "PHONE_NUMBER_ALREADY_EXISTS" ||
+        msg === "Username already exists" ||
+        msg === "Email already exists" ||
+        msg === "Phone number already exists"
+      ) {
+        toast.show("Thông tin đăng ký đã được người khác sử dụng trong lúc chờ xác nhận. Vui lòng kiểm tra và thử lại.", "error");
+        setStep(1);
+      } else {
+        setError(translateError(err));
+      }
     } finally {
       setSubmitting(false);
     }
