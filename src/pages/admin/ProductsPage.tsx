@@ -434,8 +434,8 @@ export function ProductsPage() {
         sortType={sortType}
         onSort={handleSort}
         page={page}
-        totalPages={result?.totalPages ?? 0}
-        totalElements={result?.totalElements ?? 0}
+        totalPages={result?.page?.totalPages ?? 0}
+        totalElements={result?.page?.totalElements ?? 0}
         loading={loading}
         error={error}
         onPageChange={setPage}

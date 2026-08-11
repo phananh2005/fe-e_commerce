@@ -74,14 +74,16 @@ export async function searchProductsPage(
 
   const r = await safeJson<{
     content: ProductShort[];
-    totalElements: number;
-    totalPages: number;
+    page?: {
+      totalElements: number;
+      totalPages: number;
+    };
   }>(`/search?${search.toString()}`);
 
   return {
     content: r?.content ?? [],
-    totalElements: r?.totalElements ?? 0,
-    totalPages: r?.totalPages ?? 0,
+    totalElements: r?.page?.totalElements ?? 0,
+    totalPages: r?.page?.totalPages ?? 0,
   };
 }
 

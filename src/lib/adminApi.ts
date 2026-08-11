@@ -10,14 +10,12 @@ interface RequestOptions {
 
 export interface PageResult<T> {
   content: T[];
-  pageable?: {
-    pageNumber: number;
-    pageSize: number;
+  page?: {
+    size: number;
+    number: number;
+    totalElements: number;
+    totalPages: number;
   };
-  totalElements?: number;
-  totalPages?: number;
-  first?: boolean;
-  last?: boolean;
 }
 
 export interface DashboardOverview {

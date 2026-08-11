@@ -265,8 +265,8 @@ export function BrandPage() {
         sortType={sortType}
         onSort={handleSort}
         page={page}
-        totalPages={brandResult?.totalPages ?? 0}
-        totalElements={brandResult?.totalElements ?? 0}
+        totalPages={brandResult?.page?.totalPages ?? 0}
+        totalElements={brandResult?.page?.totalElements ?? 0}
         loading={loading}
         error={error}
         onPageChange={setPage}

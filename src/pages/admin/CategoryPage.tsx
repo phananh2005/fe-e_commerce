@@ -265,8 +265,8 @@ export function CategoryPage() {
         sortType={sortType}
         onSort={handleSort}
         page={page}
-        totalPages={categoryResult?.totalPages ?? 0}
-        totalElements={categoryResult?.totalElements ?? 0}
+        totalPages={categoryResult?.page?.totalPages ?? 0}
+        totalElements={categoryResult?.page?.totalElements ?? 0}
         loading={loading}
         error={error}
         onPageChange={setPage}
