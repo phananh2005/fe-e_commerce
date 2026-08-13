@@ -223,6 +223,7 @@ export function createBrand(
     method: "POST",
     token,
     body,
+    headers: { "Idempotency-Key": crypto.randomUUID() },
   });
 }
 
@@ -265,6 +266,7 @@ export function createCategory(
     method: "POST",
     token,
     body,
+    headers: { "Idempotency-Key": crypto.randomUUID() },
   });
 }
 
@@ -318,6 +320,7 @@ export function createProduct(
     method: "POST",
     token,
     body,
+    headers: { "Idempotency-Key": crypto.randomUUID() },
   });
 }
 

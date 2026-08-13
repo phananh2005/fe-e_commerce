@@ -178,6 +178,7 @@ export async function addToCart(
     await authRequest("/cart-item/add", token, {
       method: "POST",
       body: { variantUuid, quantity },
+      headers: { "Idempotency-Key": crypto.randomUUID() },
     });
     return true;
   } catch {
@@ -258,6 +259,7 @@ export async function checkout(token: string, payload: CheckoutPayload) {
   await authRequest<void>("/orders/checkout", token, {
     method: "POST",
     body: payload,
+    headers: { "Idempotency-Key": crypto.randomUUID() },
   });
   return true;
 }

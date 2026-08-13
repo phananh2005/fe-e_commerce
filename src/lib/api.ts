@@ -10,6 +10,7 @@ interface RequestOptions {
   method?: string;
   body?: unknown;
   token?: string;
+  headers?: Record<string, string>;
 }
 
 interface ApiResponse<T> {
@@ -96,8 +97,8 @@ async function rawRequest<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
-  const { method = "GET", body, token } = options;
-  const headers: Record<string, string> = { Accept: "application/json" };
+  const { method = "GET", body, token, headers: customHeaders } = options;
+  const headers: Record<string, string> = { Accept: "application/json", ...customHeaders };
 
   if (body !== undefined) {
     headers["Content-Type"] = "application/json";
@@ -236,6 +237,7 @@ export function verifySms(payload: { phoneNumber: string; idToken: string; regis
   return rawRequest<void>("/auth/verify-sms", {
     method: "POST",
     body: payload,
+    headers: { "Idempotency-Key": crypto.randomUUID() },
   });
 }
 
