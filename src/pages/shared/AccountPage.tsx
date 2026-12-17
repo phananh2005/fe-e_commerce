@@ -555,7 +555,7 @@ function AccountContent() {
         onClose={handleCancelNavigation}
         title="Thay đổi chưa được lưu"
         description="Bạn có muốn lưu các thay đổi trước khi rời khỏi không?"
-        className="max-w-fit min-w-[400px]"
+        className="max-w-md"
       >
         <div className="mt-6 flex items-center justify-end gap-3">
           <button

@@ -31,7 +31,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-4 top-4 z-[9999] flex flex-col items-end gap-2 sm:left-auto sm:right-4"
+        // top-24 (96px) keeps toasts below the customer (~64-72px) and admin (80px) headers.
+        className="pointer-events-none fixed inset-x-4 top-24 z-[9999] flex flex-col gap-2 sm:left-auto sm:right-4 sm:w-96"
       >
         {toasts.map((t) => {
           const Icon = t.type === "success" ? CheckCircle2 : XCircle;
@@ -39,13 +40,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={t.id}
               role={t.type === "error" ? "alert" : "status"}
-              className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl px-4 py-3 text-sm font-medium text-white shadow-xl ${
-                t.type === "success" ? "bg-emerald-600" : "bg-red-600"
+              className={`pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-l-4 border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 shadow-xl ${
+                t.type === "success" ? "border-l-emerald-500" : "border-l-red-500"
               }`}
             >
-              <Icon className="mt-0.5 h-5 w-5 flex-shrink-0" />
-              <span className="flex-1">{t.message}</span>
-              <button type="button" onClick={() => dismiss(t.id)} aria-label="Đóng thông báo" className="rounded p-0.5 opacity-80 hover:opacity-100">
+              <Icon className={`mt-0.5 h-5 w-5 flex-shrink-0 ${t.type === "success" ? "text-emerald-600" : "text-red-600"}`} />
+              <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{t.message}</span>
+              <button type="button" onClick={() => dismiss(t.id)} aria-label="Đóng thông báo" className="shrink-0 rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
                 <X className="h-4 w-4" />
               </button>
             </div>
