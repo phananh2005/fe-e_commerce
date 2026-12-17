@@ -234,18 +234,18 @@ export default function ProductPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
       {/* Breadcrumbs */}
-      <nav className="mb-6 flex items-center text-sm text-slate-500">
-        <Link to="/" className="hover:text-[var(--color-primary)]">Trang chủ</Link>
-        <ChevronRight className="mx-2 h-4 w-4" />
+      <nav className="mb-6 flex w-full min-w-0 items-center text-sm text-slate-500">
+        <Link to="/" className="shrink-0 hover:text-[var(--color-primary)]">Trang chủ</Link>
+        <ChevronRight className="mx-2 h-4 w-4 shrink-0" />
         {product.categoryName && (
           <>
-            <Link to={`/?categoryId=${product.categoryId}`} className="hover:text-[var(--color-primary)]">
+            <Link to={`/?categoryId=${product.categoryId}`} className="shrink-0 hover:text-[var(--color-primary)]">
               {product.categoryName}
             </Link>
-            <ChevronRight className="mx-2 h-4 w-4" />
+            <ChevronRight className="mx-2 h-4 w-4 shrink-0" />
           </>
         )}
-        <span className="text-slate-900 truncate max-w-[200px] sm:max-w-xs">{product.productName}</span>
+        <span className="min-w-0 truncate text-slate-900">{product.productName}</span>
       </nav>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">

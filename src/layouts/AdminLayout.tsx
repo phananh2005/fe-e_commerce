@@ -40,9 +40,9 @@ function getPageTitle(pathname: string) {
       const subItem = item.subItems.find((sub) => pathname.startsWith(sub.path));
       if (subItem) {
         return (
-          <span className="flex items-center gap-2">
-            <span className="text-slate-500 font-medium">{item.label}</span>
-            <ChevronRight className="h-5 w-5 text-slate-400" />
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="hidden text-slate-500 font-medium sm:inline">{item.label}</span>
+            <ChevronRight className="hidden h-5 w-5 shrink-0 text-slate-400 sm:block" />
             <span>{subItem.label}</span>
           </span>
         );
@@ -140,7 +140,7 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-slate-800/90 bg-slate-950 text-slate-100 shadow-2xl md:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-800/90 bg-slate-950 text-slate-100 shadow-2xl xl:flex">
         <div className="flex h-20 items-center gap-3 border-b border-white/10 px-6">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-400/30">
             <ShieldCheck className="h-6 w-6" />
@@ -226,7 +226,7 @@ export function AdminLayout() {
           type="button"
           aria-label="Close sidebar"
           onClick={() => setDrawerOpen(false)}
-          className="fixed inset-0 z-40 bg-slate-950/60 md:hidden"
+          className="fixed inset-0 z-40 bg-slate-950/60 xl:hidden"
         />
       ) : null}
 
@@ -234,7 +234,7 @@ export function AdminLayout() {
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         className={[
-          "fixed inset-y-0 left-0 z-50 w-72 border-r border-slate-800/90 bg-slate-950 text-slate-100 shadow-2xl transition-transform duration-300 md:hidden",
+          "fixed inset-y-0 left-0 z-50 w-72 border-r border-slate-800/90 bg-slate-950 text-slate-100 shadow-2xl transition-transform duration-300 xl:hidden",
           drawerOpen ? "translate-x-0" : "-translate-x-full",
         ].join(" ")}
       >
@@ -333,21 +333,21 @@ export function AdminLayout() {
           aria-hidden
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="md:hidden fixed left-0 top-0 bottom-0 w-10 z-40"
+          className="xl:hidden fixed left-0 top-0 bottom-0 w-10 z-40"
         />
       ) : null}
 
-      <div className="md:pl-72">
+      <div className="xl:pl-64">
         <header
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="fixed inset-x-0 top-0 z-30 h-20 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl md:left-72 md:right-0"
+          className="fixed inset-x-0 top-0 z-30 h-20 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl xl:left-64 xl:right-0"
         >
-          <div className="flex h-full items-center gap-4 px-4 sm:px-6 lg:px-8">
+          <div className="flex h-full items-center gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-emerald-200 hover:text-emerald-600 md:hidden touch-friendly"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-emerald-200 hover:text-emerald-600 xl:hidden touch-friendly"
               aria-label="Open sidebar menu"
             >
               <Menu className="h-5 w-5" />
@@ -355,7 +355,7 @@ export function AdminLayout() {
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-3">
-                <h2 className="truncate text-xl font-semibold text-slate-900">
+                <h2 className="truncate text-lg font-semibold text-slate-900 sm:text-xl">
                   {pageTitle}
                 </h2>
               </div>
@@ -364,28 +364,29 @@ export function AdminLayout() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-950 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
+              aria-label="Đăng xuất"
+              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl border border-slate-200 bg-slate-950 p-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 sm:px-4"
             >
               <LogOut className="h-4 w-4" />
-              Đăng xuất
+              <span className="hidden sm:inline">Đăng xuất</span>
             </button>
 
-            <div className="relative" ref={profileRef}>
+            <div className="relative shrink-0" ref={profileRef}>
               <button
                 type="button"
                 onClick={() => setProfileOpen((value) => !value)}
-                className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-sm transition hover:border-emerald-200"
+                className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm transition hover:border-emerald-200 sm:gap-3 sm:px-3 sm:py-2"
               >
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 font-semibold text-white">
                   {initials || "AD"}
                 </div>
-                <div className="text-left">
-                  <p className="text-sm font-semibold text-slate-900">
+                <div className="hidden text-left sm:block">
+                  <p className="whitespace-nowrap text-sm font-semibold text-slate-900">
                     {username}
                   </p>
-                  <p className="text-xs text-slate-500">{translateRole(role)}</p>
+                  <p className="whitespace-nowrap text-xs text-slate-500">{translateRole(role)}</p>
                 </div>
-                <ChevronDown className="h-4 w-4 text-slate-400" />
+                <ChevronDown className="hidden h-4 w-4 text-slate-400 sm:block" />
               </button>
 
               {profileOpen ? (

@@ -215,7 +215,7 @@ function VariantCard({
       {/* Body */}
       {v.expanded && (
         <div className="px-4 pb-4 space-y-3 border-t border-slate-200/50">
-          <div className="grid grid-cols-3 gap-3 pt-3">
+          <div className="grid grid-cols-1 gap-3 pt-3 sm:grid-cols-3">
             <div>
               <FieldLabel required={!v.variantUuid}>SKU Code</FieldLabel>
               {v.variantUuid ? (
@@ -327,7 +327,7 @@ function VariantCard({
                   </div>
                 )}
               </div>
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <input
                   type="file"
                   accept="image/*"
@@ -336,7 +336,7 @@ function VariantCard({
                       onChange({ avatarFile: e.target.files[0] });
                     }
                   }}
-                  className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[var(--color-primary)]/10 file:text-[var(--color-primary)] hover:file:bg-[var(--color-primary)]/20 cursor-pointer"
+                  className="w-full max-w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[var(--color-primary)]/10 file:text-[var(--color-primary)] hover:file:bg-[var(--color-primary)]/20 cursor-pointer"
                 />
                 <p className="text-xs text-slate-500 mt-2 leading-relaxed">
                   Ảnh đại diện chính của phân loại này (VD: hiển thị khi người dùng chọn màu sắc). Chỉ hỗ trợ 1 ảnh.
@@ -362,7 +362,7 @@ function VariantCard({
                     });
                   }
                 }}
-                className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[var(--color-primary)]/10 file:text-[var(--color-primary)] hover:file:bg-[var(--color-primary)]/20 cursor-pointer"
+                className="w-full max-w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[var(--color-primary)]/10 file:text-[var(--color-primary)] hover:file:bg-[var(--color-primary)]/20 cursor-pointer"
               />
               <div className="flex flex-wrap gap-3">
                 {/* Existing Images from API (excluding avatar) */}
@@ -765,7 +765,7 @@ export function ProductFormPage() {
                     placeholder="Mô tả chi tiết sản phẩm..."
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <FieldLabel>Danh mục</FieldLabel>
                     <select
@@ -825,7 +825,7 @@ export function ProductFormPage() {
                     </div>
                   )}
                 </div>
-                <div className="flex-1">
+                <div className="min-w-0 flex-1">
                   <FieldLabel>Ảnh đại diện sản phẩm</FieldLabel>
                   <input
                     type="file"
@@ -836,7 +836,7 @@ export function ProductFormPage() {
                         setAvatarUrl(URL.createObjectURL(e.target.files[0]));
                       }
                     }}
-                    className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[var(--color-primary)]/10 file:text-[var(--color-primary)] hover:file:bg-[var(--color-primary)]/20"
+                    className="w-full max-w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[var(--color-primary)]/10 file:text-[var(--color-primary)] hover:file:bg-[var(--color-primary)]/20"
                   />
                 </div>
               </div>

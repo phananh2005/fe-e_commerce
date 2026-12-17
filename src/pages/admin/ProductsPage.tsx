@@ -423,7 +423,7 @@ export function ProductsPage() {
           </div>
         }
         columns={[
-          { key: "product", label: "Sản phẩm", sortable: true, sortByField: "name" },
+          { key: "product", label: "Sản phẩm", sortable: true, sortByField: "name", className: "min-w-[16rem] whitespace-normal" },
           { key: "status", label: "Trạng thái" },
           { key: "createdAt", label: "Ngày tạo", sortable: true, sortByField: "createdAt" },
           { key: "updatedAt", label: "Ngày cập nhật", sortable: true, sortByField: "modifiedAt" },

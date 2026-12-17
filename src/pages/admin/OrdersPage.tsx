@@ -293,7 +293,7 @@ export function OrdersPage() {
                 </select>
                 <button
                   onClick={handleResetFilters}
-                  className="flex items-center gap-2 rounded-2xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-600 outline-none transition hover:bg-rose-100 focus-visible:ring-4 focus-visible:ring-rose-100"
+                  className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-600 outline-none transition hover:bg-rose-100 focus-visible:ring-4 focus-visible:ring-rose-100"
                   title="Xóa bộ lọc"
                 >
                   <X className="h-4 w-4" />
@@ -302,7 +302,7 @@ export function OrdersPage() {
                 <button
                   onClick={reload}
                   disabled={loading}
-                  className="flex items-center gap-2 rounded-2xl bg-[var(--color-primary)]/10 px-4 py-3 text-sm font-medium text-[var(--color-primary)] outline-none transition hover:bg-[var(--color-primary)]/20 focus-visible:ring-4 focus-visible:ring-[var(--color-primary)]/10 disabled:opacity-50"
+                  className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl bg-[var(--color-primary)]/10 px-4 py-3 text-sm font-medium text-[var(--color-primary)] outline-none transition hover:bg-[var(--color-primary)]/20 focus-visible:ring-4 focus-visible:ring-[var(--color-primary)]/10 disabled:opacity-50"
                   title="Tải lại"
                 >
                   <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
@@ -314,8 +314,8 @@ export function OrdersPage() {
         }
         filters={undefined}
         columns={[
-          { key: "order", label: "Mã đơn hàng" },
-          { key: "products", label: "Sản phẩm" },
+          { key: "order", label: "Mã đơn hàng", className: "min-w-[10rem] max-w-[12rem] whitespace-normal break-all" },
+          { key: "products", label: "Sản phẩm", className: "min-w-[14rem] whitespace-normal" },
           { key: "totalPrice", label: "Tổng tiền", sortable: true },
           { key: "status", label: "Trạng thái" },
           { key: "createdAt", label: "Ngày đặt", sortable: true },

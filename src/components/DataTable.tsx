@@ -23,6 +23,19 @@ interface DataTableProps {
   onSort?: (key: string) => void;
 }
 
+/**
+ * Cells stay on one line and the table scrolls sideways when it is wider than the screen, instead of
+ * squeezing columns to a word per line. A column that sets its own wrapping or width keeps it.
+ */
+function cellClass(column: TableColumn) {
+  const own = column.className ?? "";
+  return /whitespace-|min-w-/.test(own) ? own : `whitespace-nowrap ${own}`;
+}
+
+/** The actions column stays pinned to the right edge while the table scrolls. */
+const STICKY_ACTIONS = "sticky right-0 z-10 shadow-[-10px_0_12px_-10px_rgba(15,23,42,0.25)]";
+const isActions = (column: TableColumn) => column.key === "actions";
+
 export function DataTable({ columns, rows, sortBy, sortType, onSort }: DataTableProps) {
   return (
     <div className="card overflow-hidden p-0">
@@ -33,7 +46,7 @@ export function DataTable({ columns, rows, sortBy, sortType, onSort }: DataTable
               {columns.map((column) => (
                 <th
                   key={column.key}
-                  className={`px-6 py-4 ${column.className ?? ""} ${column.sortable ? "cursor-pointer select-none hover:text-slate-700" : ""}`}
+                  className={`whitespace-nowrap px-4 py-3 sm:py-4 xl:px-5 ${isActions(column) ? `${STICKY_ACTIONS} bg-slate-50` : ""} ${column.className ?? ""} ${column.sortable ? "cursor-pointer select-none hover:text-slate-700" : ""}`}
                   onClick={() => column.sortable && onSort?.(column.sortByField ?? column.key)}
                 >
                   <div className="flex items-center gap-1">
@@ -56,11 +69,11 @@ export function DataTable({ columns, rows, sortBy, sortType, onSort }: DataTable
             {rows.length ? (
               rows.map((row) => (
                 <React.Fragment key={row.id}>
-                  <tr className="hover:bg-slate-50/80 transition">
+                  <tr className="group hover:bg-slate-50/80 transition">
                     {columns.map((column) => (
                       <td
                         key={`${row.id}-${column.key}`}
-                        className={`px-6 py-4 ${column.className ?? ""}`}
+                        className={`px-4 py-3 sm:py-4 xl:px-5 ${isActions(column) ? `${STICKY_ACTIONS} bg-white group-hover:bg-slate-50` : ""} ${cellClass(column)}`}
                       >
                         {row[column.key]}
                       </td>

@@ -190,7 +190,7 @@ export function BrandPage() {
 
   const columns = [
     { key: "brandName", label: "Tên thương hiệu", sortable: true, sortByField: "name" }, 
-    { key: "brandDescription", label: "Mô tả" }, 
+    { key: "brandDescription", label: "Mô tả", className: "min-w-[14rem] max-w-sm whitespace-normal" }, 
     { key: "isEnabled", label: "Trạng thái" }, 
     { key: "createdAt", label: "Ngày tạo", sortable: true },
     { key: "modifiedAt", label: "Ngày cập nhật", sortable: true },

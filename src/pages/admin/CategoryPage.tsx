@@ -190,7 +190,7 @@ export function CategoryPage() {
 
   const columns = [
     { key: "categoryName", label: "Tên danh mục", sortable: true, sortByField: "name" }, 
-    { key: "categoryDescription", label: "Mô tả" }, 
+    { key: "categoryDescription", label: "Mô tả", className: "min-w-[14rem] max-w-sm whitespace-normal" }, 
     { key: "isEnabled", label: "Trạng thái" }, 
     { key: "createdAt", label: "Ngày tạo", sortable: true },
     { key: "modifiedAt", label: "Ngày cập nhật", sortable: true },

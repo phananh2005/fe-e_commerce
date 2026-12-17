@@ -190,7 +190,7 @@ export function UsersPage() {
           </div>
           <div>
             <p className="font-semibold text-slate-950">{user.username}</p>
-            <p className="text-xs text-slate-500">#{user.uuid}</p>
+            <p className="max-w-[11rem] break-all text-xs text-slate-500">#{user.uuid}</p>
           </div>
         </div>
       ),
@@ -332,7 +332,7 @@ export function UsersPage() {
       }
       filters={undefined}
       columns={[
-        { key: "username", label: "Username", sortable: true, className: "whitespace-nowrap" },
+        { key: "username", label: "Username", sortable: true, className: "min-w-[13rem] whitespace-normal" },
         { key: "name", label: "Tên & Email", sortable: true, sortByField: "fullName", className: "min-w-[200px]" },
         { key: "contact", label: "Số điện thoại", className: "whitespace-nowrap" },
         { key: "role", label: "Vai trò", className: "whitespace-nowrap" },
