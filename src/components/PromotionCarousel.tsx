@@ -1,138 +1,117 @@
-import React, { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Sparkles, Zap, Gift } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, Gift, Sparkles, Truck, type LucideIcon } from "lucide-react";
 
-interface Banner {
+interface Slide {
   id: string;
-  title?: string;
-  imageUrl: string;
+  gradient: string;
+  icon: LucideIcon;
+  title: string;
+  subtitle: string;
 }
 
-interface Props {
-  banners: Banner[];
-  autoplayMs?: number;
-}
-
-const FALLBACK_BANNERS = [
+const SLIDES: Slide[] = [
   {
     id: "promo-1",
     gradient: "from-[var(--color-primary)] via-emerald-500 to-teal-400",
     icon: Sparkles,
     title: "Khuyến mãi đặc biệt",
-    subtitle: "Giảm đến 50% cho đơn hàng đầu tiên",
-    cta: "Mua ngay →",
+    subtitle: "Ưu đãi hấp dẫn cho đơn hàng đầu tiên",
   },
   {
     id: "promo-2",
     gradient: "from-[var(--color-accent)] via-orange-500 to-rose-500",
-    icon: Zap,
-    title: "Flash Sale hôm nay",
-    subtitle: "Hàng ngàn sản phẩm giá sốc — chỉ trong 24h",
-    cta: "Khám phá →",
+    icon: Gift,
+    title: "Sản phẩm mới mỗi ngày",
+    subtitle: "Cập nhật liên tục từ các thương hiệu yêu thích",
   },
   {
     id: "promo-3",
     gradient: "from-blue-600 via-indigo-500 to-purple-500",
-    icon: Gift,
-    title: "Miễn phí vận chuyển",
-    subtitle: "Áp dụng cho đơn hàng từ ₫500.000",
-    cta: "Xem chi tiết →",
+    icon: Truck,
+    title: "Giao hàng nhanh",
+    subtitle: "Theo dõi đơn hàng mọi lúc trong mục Đơn hàng",
   },
 ];
 
-export function PromotionCarousel({ banners = [], autoplayMs = 4000 }: Props) {
-  const hasRealBanners = banners.length > 0 && banners.some((b) => b.imageUrl && !b.imageUrl.includes("/assets/banner"));
-  const effectiveBanners = hasRealBanners ? banners : [];
-  const showFallback = !hasRealBanners;
-
-  const totalSlides = showFallback ? FALLBACK_BANNERS.length : effectiveBanners.length;
+export function PromotionCarousel({ autoplayMs = 5000 }: { autoplayMs?: number }) {
   const [index, setIndex] = useState(0);
-  const timer = useRef<number | null>(null);
+  const [paused, setPaused] = useState(false);
+  const total = SLIDES.length;
 
   useEffect(() => {
-    if (totalSlides <= 1) return;
-    timer.current = window.setInterval(() => {
-      setIndex((i) => (i + 1) % totalSlides);
-    }, autoplayMs);
-    return () => {
-      if (timer.current) window.clearInterval(timer.current);
-    };
-  }, [totalSlides, autoplayMs]);
+    if (paused || total <= 1) return;
+    const t = window.setInterval(() => setIndex((i) => (i + 1) % total), autoplayMs);
+    return () => window.clearInterval(t);
+  }, [paused, total, autoplayMs]);
 
-  if (totalSlides === 0 && !showFallback) return null;
+  const go = (delta: number) => setIndex((i) => (i + delta + total) % total);
 
   return (
-    <section className="mx-auto max-w-4xl px-4 py-4 sm:px-6">
-      <div className="relative overflow-hidden rounded-2xl" style={{ minHeight: 200 }}>
+    <section
+      aria-roledescription="carousel"
+      aria-label="Khuyến mãi"
+      className="mx-auto max-w-6xl px-4 pt-4 sm:px-6"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div className="relative overflow-hidden rounded-2xl">
         <div
-          className="flex transition-transform duration-500"
+          className="flex transition-transform duration-500 ease-out"
           style={{ transform: `translateX(-${index * 100}%)` }}
         >
-          {showFallback
-            ? FALLBACK_BANNERS.map((fb) => {
-                const Icon = fb.icon;
-                return (
-                  <div
-                    key={fb.id}
-                    className={`min-w-full flex-shrink-0 bg-gradient-to-r ${fb.gradient} flex items-center justify-center px-8 py-12 sm:px-16`}
-                  >
-                    <div className="flex flex-col items-center gap-4 text-center text-white sm:flex-row sm:text-left">
-                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/15 backdrop-blur-sm sm:h-20 sm:w-20">
-                        <Icon className="h-8 w-8 sm:h-10 sm:w-10" />
-                      </div>
-                      <div>
-                        <h2 className="text-2xl font-bold sm:text-3xl">{fb.title}</h2>
-                        <p className="mt-2 text-sm opacity-90 sm:text-base">{fb.subtitle}</p>
-                        <span className="mt-3 inline-block rounded-full bg-white/20 px-4 py-2 text-sm font-semibold backdrop-blur-sm transition hover:bg-white/30">
-                          {fb.cta}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
-            : effectiveBanners.map((b) => (
-                <div key={b.id} className="min-w-full flex-shrink-0">
-                  <img
-                    src={b.imageUrl}
-                    alt={b.title ?? "banner"}
-                    className="w-full object-cover"
-                    style={{ minHeight: 200 }}
-                  />
+          {SLIDES.map(({ id, gradient, icon: Icon, title, subtitle }, i) => (
+            <div
+              key={id}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} / ${total}`}
+              aria-hidden={i !== index}
+              className={`flex min-h-[180px] min-w-full items-center bg-gradient-to-r px-8 py-10 sm:min-h-[220px] sm:px-16 ${gradient}`}
+            >
+              <div className="flex flex-col items-center gap-4 text-center text-white sm:flex-row sm:text-left">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 sm:h-20 sm:w-20">
+                  <Icon className="h-7 w-7 sm:h-10 sm:w-10" />
                 </div>
-              ))}
+                <div>
+                  <h2 className="text-2xl font-bold sm:text-3xl">{title}</h2>
+                  <p className="mt-2 text-sm opacity-90 sm:text-base">{subtitle}</p>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
 
-        {/* Controls */}
-        {totalSlides > 1 && (
-          <>
-            <button
-              onClick={() => setIndex((i) => (i - 1 + totalSlides) % totalSlides)}
-              aria-label="Prev"
-              className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-white/80 p-2 shadow-md transition hover:bg-white"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              onClick={() => setIndex((i) => (i + 1) % totalSlides)}
-              aria-label="Next"
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white/80 p-2 shadow-md transition hover:bg-white"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
+        <button
+          type="button"
+          onClick={() => go(-1)}
+          aria-label="Slide trước"
+          className="absolute left-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-white/80 p-2 shadow-md transition hover:bg-white sm:block"
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => go(1)}
+          aria-label="Slide tiếp"
+          className="absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-white/80 p-2 shadow-md transition hover:bg-white sm:block"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
 
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
-              {Array.from({ length: totalSlides }).map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setIndex(i)}
-                  className={`h-2 rounded-full transition-all ${
-                    i === index ? "w-8 bg-white" : "w-4 bg-white/50"
-                  }`}
-                />
-              ))}
-            </div>
-          </>
-        )}
+        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
+          {SLIDES.map((s, i) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setIndex(i)}
+              aria-label={`Đến slide ${i + 1}`}
+              aria-current={i === index}
+              className={`h-2 rounded-full transition-all ${i === index ? "w-8 bg-white" : "w-4 bg-white/50"}`}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

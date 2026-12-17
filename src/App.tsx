@@ -1,33 +1,44 @@
+import { lazy, Suspense, type ComponentType, type ReactNode } from "react";
 import { createBrowserRouter, createRoutesFromElements, Navigate, Route } from "react-router-dom";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { RoleRoute } from "./components/RoleRoute";
-import { AdminLayout } from "./layouts/AdminLayout";
+import { LoadingScreen } from "./components/LoadingScreen";
 import { CustomerLayout } from "./layouts/CustomerLayout";
-
-// Customer Pages
 import HomePage from "./pages/customer/HomePage";
-import ProductPage from "./pages/customer/ProductPage";
-import CartPage from "./pages/customer/CartPage";
-import CheckoutPage from "./pages/customer/CheckoutPage";
-import AccountPage from "./pages/shared/AccountPage";
-import { OrdersPage as CustomerOrdersPage } from "./pages/customer/OrdersPage";
-import { OrderDetailPage } from "./pages/customer/OrderDetailPage";
-import OrderSuccessPage from "./pages/customer/OrderSuccessPage";
-import NotFoundPage from "./pages/shared/NotFoundPage";
 
-// Auth Pages
-import { LoginPage } from "./pages/shared/LoginPage";
-import { RegisterPage } from "./pages/shared/RegisterPage";
+/** Lazy-load a named export so each page ships in its own chunk. */
+function lazyNamed<K extends string>(
+  load: () => Promise<Record<K, ComponentType>>,
+  name: K,
+) {
+  return lazy(() => load().then((m) => ({ default: m[name] })));
+}
 
-// Admin Pages
-import { DashboardPage } from "./pages/admin/DashboardPage";
-import { UsersPage } from "./pages/admin/UsersPage";
+const page = (node: ReactNode) => <Suspense fallback={<LoadingScreen />}>{node}</Suspense>;
 
-import { BrandPage } from "./pages/admin/BrandPage";
-import { CategoryPage } from "./pages/admin/CategoryPage";
-import { ProductsPage } from "./pages/admin/ProductsPage";
-import { ProductFormPage } from "./pages/admin/ProductFormPage";
-import { OrdersPage as AdminOrdersPage } from "./pages/admin/OrdersPage";
+// Customer
+const ProductPage = lazy(() => import("./pages/customer/ProductPage"));
+const CartPage = lazy(() => import("./pages/customer/CartPage"));
+const CheckoutPage = lazy(() => import("./pages/customer/CheckoutPage"));
+const OrderSuccessPage = lazy(() => import("./pages/customer/OrderSuccessPage"));
+const CustomerOrdersPage = lazyNamed(() => import("./pages/customer/OrdersPage"), "OrdersPage");
+const OrderDetailPage = lazyNamed(() => import("./pages/customer/OrderDetailPage"), "OrderDetailPage");
+
+// Shared
+const AccountPage = lazy(() => import("./pages/shared/AccountPage"));
+const NotFoundPage = lazy(() => import("./pages/shared/NotFoundPage"));
+const LoginPage = lazyNamed(() => import("./pages/shared/LoginPage"), "LoginPage");
+const RegisterPage = lazyNamed(() => import("./pages/shared/RegisterPage"), "RegisterPage");
+
+// Admin (only downloaded by admins)
+const AdminLayout = lazyNamed(() => import("./layouts/AdminLayout"), "AdminLayout");
+const DashboardPage = lazyNamed(() => import("./pages/admin/DashboardPage"), "DashboardPage");
+const UsersPage = lazyNamed(() => import("./pages/admin/UsersPage"), "UsersPage");
+const BrandPage = lazyNamed(() => import("./pages/admin/BrandPage"), "BrandPage");
+const CategoryPage = lazyNamed(() => import("./pages/admin/CategoryPage"), "CategoryPage");
+const ProductsPage = lazyNamed(() => import("./pages/admin/ProductsPage"), "ProductsPage");
+const ProductFormPage = lazyNamed(() => import("./pages/admin/ProductFormPage"), "ProductFormPage");
+const AdminOrdersPage = lazyNamed(() => import("./pages/admin/OrdersPage"), "OrdersPage");
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -35,42 +46,41 @@ export const router = createBrowserRouter(
       {/* Public shop routes */}
       <Route element={<CustomerLayout />}>
         <Route path="/" element={<HomePage />} />
-        <Route path="/products/:id" element={<ProductPage />} />
+        <Route path="/products/:id" element={page(<ProductPage />)} />
       </Route>
 
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/login" element={page(<LoginPage />)} />
+      <Route path="/register" element={page(<RegisterPage />)} />
 
-      {/* Protected Customer Routes */}
+      {/* Protected customer routes */}
       <Route element={<ProtectedRoute />}>
         <Route element={<CustomerLayout />}>
-          <Route path="/cart" element={<CartPage />} />
-          <Route path="/checkout" element={<CheckoutPage />} />
-          <Route path="/order-success" element={<OrderSuccessPage />} />
-          <Route path="/account" element={<AccountPage />} />
-          <Route path="/orders" element={<CustomerOrdersPage />} />
-          <Route path="/orders/:id" element={<OrderDetailPage />} />
+          <Route path="/cart" element={page(<CartPage />)} />
+          <Route path="/checkout" element={page(<CheckoutPage />)} />
+          <Route path="/order-success" element={page(<OrderSuccessPage />)} />
+          <Route path="/account" element={page(<AccountPage />)} />
+          <Route path="/orders" element={page(<CustomerOrdersPage />)} />
+          <Route path="/orders/:id" element={page(<OrderDetailPage />)} />
         </Route>
       </Route>
 
-      {/* Protected Admin Routes */}
+      {/* Protected admin routes */}
       <Route element={<RoleRoute allowedRoles={["ROLE_SUPER_ADMIN", "ROLE_STORE_ADMIN"]} />}>
-        <Route path="/admin" element={<AdminLayout />}>
+        <Route path="/admin" element={page(<AdminLayout />)}>
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
-          <Route path="dashboard" element={<DashboardPage />} />
-          <Route path="categories" element={<CategoryPage />} />
-          <Route path="brands" element={<BrandPage />} />
-          <Route path="users" element={<UsersPage />} />
-          <Route path="products" element={<ProductsPage />} />
-          <Route path="products/new" element={<ProductFormPage />} />
-          <Route path="products/:id/edit" element={<ProductFormPage />} />
-          <Route path="orders" element={<AdminOrdersPage />} />
-          <Route path="account" element={<AccountPage />} />
+          <Route path="dashboard" element={page(<DashboardPage />)} />
+          <Route path="categories" element={page(<CategoryPage />)} />
+          <Route path="brands" element={page(<BrandPage />)} />
+          <Route path="users" element={page(<UsersPage />)} />
+          <Route path="products" element={page(<ProductsPage />)} />
+          <Route path="products/new" element={page(<ProductFormPage />)} />
+          <Route path="products/:id/edit" element={page(<ProductFormPage />)} />
+          <Route path="orders" element={page(<AdminOrdersPage />)} />
+          <Route path="account" element={page(<AccountPage />)} />
         </Route>
       </Route>
 
-      {/* Fallback */}
-      <Route path="*" element={<NotFoundPage />} />
-    </Route>
-  )
+      <Route path="*" element={page(<NotFoundPage />)} />
+    </Route>,
+  ),
 );

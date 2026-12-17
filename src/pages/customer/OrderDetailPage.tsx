@@ -63,7 +63,7 @@ export function OrderDetailPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 animate-pulse">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 animate-pulse">
         <div className="h-6 bg-slate-200 rounded w-48 mb-6"></div>
         <div className="h-10 bg-slate-200 rounded w-1/3 mb-8"></div>
         
@@ -82,7 +82,7 @@ export function OrderDetailPage() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-8">
+      <div className="mx-auto max-w-6xl px-4 py-8">
         <p className="rounded-lg border border-[var(--color-destructive)] bg-[var(--color-destructive)]/10 p-4 text-sm text-[var(--color-destructive)]">
           {error}
         </p>
@@ -92,14 +92,14 @@ export function OrderDetailPage() {
 
   if (!order) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-12 text-center text-slate-500">
+      <div className="mx-auto max-w-6xl px-4 py-12 text-center text-slate-500">
         Không tìm thấy đơn hàng.
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <button
         onClick={() => navigate("/orders")}
         className="mb-4 inline-flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900"

@@ -1,8 +1,19 @@
 import { useState } from "react";
 import { LogIn, ArrowRight } from "lucide-react";
-import { Navigate, useNavigate, Link } from "react-router-dom";
+import { Navigate, Link, useLocation } from "react-router-dom";
 import { getHomePathForRoles, useAuth } from "../../context/AuthContext";
 import { translateError } from "../../lib/i18n";
+import { LoadingScreen } from "../../components/LoadingScreen";
+
+const ADMIN_ROLES = ["ROLE_SUPER_ADMIN", "ROLE_STORE_ADMIN"];
+
+/** Send the user back where a guard bounced them from, if that area fits their role. */
+function resolveRedirect(from: unknown, roles: string[]) {
+  const home = getHomePathForRoles(roles);
+  if (typeof from !== "string" || !from.startsWith("/") || from.startsWith("//")) return home;
+  const isAdmin = roles.some((r) => ADMIN_ROLES.includes(r));
+  return from.startsWith("/admin") === isAdmin ? from : home;
+}
 
 export function LoginPage() {
   const { status, session, error, signIn } = useAuth();
@@ -10,18 +21,16 @@ export function LoginPage() {
   const [password, setPassword] = useState("");
   const [localError, setLocalError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const navigate = useNavigate();
+  const location = useLocation();
 
   if (status === "checking") {
-    return (
-      <div className="flex min-h-screen items-center justify-center text-[var(--color-foreground)]">
-        <div className="card">Đang tải phiên đăng nhập...</div>
-      </div>
-    );
+    return <LoadingScreen label="Đang tải phiên đăng nhập..." />;
   }
 
+  // Covers both "already signed in" and "just signed in" (signIn updates the session).
   if (session) {
-    return <Navigate to={getHomePathForRoles(session.user.roles)} replace />;
+    const from = (location.state as { from?: unknown } | null)?.from;
+    return <Navigate to={resolveRedirect(from, session.user.roles)} replace />;
   }
 
   const currentError = error || localError;
@@ -32,8 +41,7 @@ export function LoginPage() {
     setIsSubmitting(true);
 
     try {
-      const nextSession = await signIn({ username: username.trim(), password });
-      navigate(getHomePathForRoles(nextSession.user.roles), { replace: true });
+      await signIn({ username: username.trim(), password });
     } catch (authError) {
       setLocalError(translateError(authError));
     } finally {
@@ -46,6 +54,9 @@ export function LoginPage() {
       <section className="card w-full max-w-[400px]">
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="text-center">
+            <Link to="/" className="mb-6 inline-block font-heading text-xl font-bold text-[var(--color-primary)]">
+              e-commerce
+            </Link>
             <div className="mx-auto mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-background)] text-[var(--color-primary)]">
               <LogIn className="h-6 w-6" />
             </div>
@@ -80,7 +91,7 @@ export function LoginPage() {
           </div>
 
           {currentError && (
-            <div className="rounded-lg bg-[var(--color-destructive)]/10 p-3 text-sm text-[var(--color-destructive)]">
+            <div role="alert" className="rounded-lg bg-[var(--color-destructive)]/10 p-3 text-sm text-[var(--color-destructive)]">
               {currentError}
             </div>
           )}

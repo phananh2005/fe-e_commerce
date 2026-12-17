@@ -1,47 +1,59 @@
-import React, { createContext, useContext, useCallback, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { CheckCircle2, X, XCircle } from "lucide-react";
 
-type Toast = { id: number; message: string; type?: "success" | "error" };
+type ToastType = "success" | "error";
+type Toast = { id: number; message: string; type: ToastType };
 
-const ToastContext = createContext<{
-  show: (message: string, type?: "success" | "error") => void;
-}>({
+const ToastContext = createContext<{ show: (message: string, type?: ToastType) => void }>({
   show: () => {},
 });
 
-export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
+let nextId = 0;
+
+export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
+
+  const dismiss = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
+
   const show = useCallback(
-    (message: string, type: "success" | "error" = "success") => {
-      const id = Date.now() + Math.floor(Math.random() * 1000);
-      setToasts((t) => [...t, { id, message, type }]);
-      setTimeout(() => {
-        setToasts((t) => t.filter((x) => x.id !== id));
-      }, 2800);
+    (message: string, type: ToastType = "success") => {
+      const id = ++nextId;
+      setToasts((t) => [...t.slice(-3), { id, message, type }]);
+      window.setTimeout(() => dismiss(id), type === "error" ? 5000 : 3000);
     },
-    [],
+    [dismiss],
   );
 
+  const value = useMemo(() => ({ show }), [show]);
+
   return (
-    <ToastContext.Provider value={{ show }}>
+    <ToastContext.Provider value={value}>
       {children}
-      <div className="fixed right-4 top-4 z-[9999] flex flex-col gap-2">
-        {toasts.map((t) => (
-          <div
-            key={t.id}
-            className={`min-w-[320px] max-w-md rounded-xl px-6 py-4 text-base font-medium shadow-xl transition transform-gpu flex items-center justify-between ${
-              t.type === "success"
-                ? "bg-green-600 text-white"
-                : "bg-red-600 text-white"
-            }`}
-          >
-            {t.message}
-          </div>
-        ))}
+      <div
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-4 top-4 z-[9999] flex flex-col items-end gap-2 sm:left-auto sm:right-4"
+      >
+        {toasts.map((t) => {
+          const Icon = t.type === "success" ? CheckCircle2 : XCircle;
+          return (
+            <div
+              key={t.id}
+              role={t.type === "error" ? "alert" : "status"}
+              className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl px-4 py-3 text-sm font-medium text-white shadow-xl ${
+                t.type === "success" ? "bg-emerald-600" : "bg-red-600"
+              }`}
+            >
+              <Icon className="mt-0.5 h-5 w-5 flex-shrink-0" />
+              <span className="flex-1">{t.message}</span>
+              <button type="button" onClick={() => dismiss(t.id)} aria-label="Đóng thông báo" className="rounded p-0.5 opacity-80 hover:opacity-100">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          );
+        })}
       </div>
     </ToastContext.Provider>
   );
-};
+}
 
 export const useToast = () => useContext(ToastContext);

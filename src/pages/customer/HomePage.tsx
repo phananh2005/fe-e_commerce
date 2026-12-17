@@ -1,355 +1,276 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { ChevronDown, PackageSearch, SlidersHorizontal, X } from "lucide-react";
 import PromotionCarousel from "../../components/PromotionCarousel";
 import QuickCategories from "../../components/QuickCategories";
-import FlashSale from "../../components/FlashSale";
 import ProductFeed from "../../components/ProductFeed";
 import * as customerApi from "../../lib/customerApi";
 import type { BrandItem, CategoryItem } from "../../lib/customerApi";
-import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
+import { toCardProduct, type CardProduct } from "../../lib/product";
 
 const PAGE_SIZE = 20;
+
+const SORT_OPTIONS = {
+  newest: { label: "Mới nhất", sortBy: undefined, sortType: undefined },
+  priceAsc: { label: "Giá thấp → cao", sortBy: "minPrice", sortType: "asc" },
+  priceDesc: { label: "Giá cao → thấp", sortBy: "minPrice", sortType: "desc" },
+} as const;
+type SortKey = keyof typeof SORT_OPTIONS;
+
+const selectClass =
+  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-4 focus:ring-[var(--color-primary)]/10";
+
+function FilterChip({ label, onRemove, tone }: { label: string; onRemove: () => void; tone: string }) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ${tone}`}>
+      {label}
+      <button type="button" onClick={onRemove} aria-label={`Bỏ lọc ${label}`} className="rounded-full p-0.5 hover:bg-black/5">
+        <X className="h-3 w-3" />
+      </button>
+    </span>
+  );
+}
 
 export function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const keyword = searchParams.get("keyword") ?? "";
   const categoryId = searchParams.get("categoryId") ?? "";
   const brandId = searchParams.get("brandId") ?? "";
+  const sortParam = searchParams.get("sort") ?? "";
+  const sort: SortKey = sortParam in SORT_OPTIONS ? (sortParam as SortKey) : "newest";
 
-  const [banners] = useState<Array<{ id: string; imageUrl: string }>>([
-    { id: "b1", imageUrl: "/assets/banner1.jpg" },
-    { id: "b2", imageUrl: "/assets/banner2.jpg" },
-  ]);
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [brands, setBrands] = useState<BrandItem[]>([]);
-  const [flashProducts, setFlashProducts] = useState<any[]>([]);
-  const [products, setProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<CardProduct[]>([]);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [showFilters, setShowFilters] = useState(false);
 
   const isFiltering = !!(keyword || categoryId || brandId);
+  const hasMore = page < totalPages - 1;
 
-  // Load categories & brands once
   useEffect(() => {
     let mounted = true;
-    Promise.all([customerApi.getCategories(), customerApi.getBrands()]).then(
-      ([cats, brs]) => {
-        if (!mounted) return;
-        setCategories(cats ?? []);
-        setBrands(brs ?? []);
-      },
-    );
+    void Promise.all([customerApi.getCategories(), customerApi.getBrands()]).then(([cats, brs]) => {
+      if (!mounted) return;
+      setCategories(cats);
+      setBrands(brs);
+    });
     return () => {
       mounted = false;
     };
   }, []);
 
-  // Load flash sale once (only on clean homepage)
-  useEffect(() => {
-    if (isFiltering) return;
-    let mounted = true;
-    customerApi.searchProducts({ page: 0, size: 6 }).then((flash) => {
-      if (!mounted) return;
-      setFlashProducts(
-        (flash || []).map((p: any) => ({
-          id: String(p.productUuid),
-          image:
-            p.avatarUrl || `https://picsum.photos/seed/p${p.productUuid}/400/400`,
-          title: p.productName,
-          price: p.maxPrice && p.maxPrice !== p.minPrice
-            ? `₫${Number(p.minPrice).toLocaleString("vi-VN")} - ₫${Number(p.maxPrice).toLocaleString("vi-VN")}`
-            : p.minPrice
-              ? `₫${Number(p.minPrice).toLocaleString("vi-VN")}`
-              : "₫0",
-          originalPrice: undefined,
-          discountPercent: undefined,
-          rating: 4.5,
-          soldPercent: 10,
-        })),
-      );
-    });
-    return () => {
-      mounted = false;
-    };
-  }, [isFiltering]);
+  // Ignore responses from superseded queries (fast filter changes / scrolling).
+  const requestId = useRef(0);
 
-  // Load products based on filters
   const loadProducts = useCallback(
-    async (pageNumber: number, isAppend: boolean = false) => {
+    async (pageNumber: number) => {
+      const id = ++requestId.current;
       setLoading(true);
-      try {
-        const result = await customerApi.searchProductsPage({
-          keyword: keyword || undefined,
-          categoryId: categoryId || undefined,
-          brandId: brandId || undefined,
-          page: pageNumber,
-          size: PAGE_SIZE,
-        });
+      const { sortBy, sortType } = SORT_OPTIONS[sort];
+      const result = await customerApi.searchProductsPage({
+        keyword: keyword || undefined,
+        categoryId: categoryId || undefined,
+        brandId: brandId || undefined,
+        page: pageNumber,
+        size: PAGE_SIZE,
+        sortBy,
+        sortType,
+      });
+      if (id !== requestId.current) return;
 
-        const mapped = (result.content || []).map((p: any) => ({
-          id: String(p.productUuid),
-          image:
-            p.avatarUrl || `https://picsum.photos/seed/p${p.productUuid}/400/400`,
-          title: p.productName,
-          price: p.maxPrice && p.maxPrice !== p.minPrice
-            ? `₫${Number(p.minPrice).toLocaleString("vi-VN")} - ₫${Number(p.maxPrice).toLocaleString("vi-VN")}`
-            : p.minPrice
-              ? `₫${Number(p.minPrice).toLocaleString("vi-VN")}`
-              : "₫0",
-          originalPrice: undefined,
-          discountPercent: undefined,
-          rating: 4.5,
-          sold: 0,
-        }));
-
-        setProducts((prev) => (isAppend ? [...prev, ...mapped] : mapped));
-        setTotalPages(result.totalPages);
-        setTotalElements(result.totalElements);
-        setPage(pageNumber);
-      } catch {
-        // Silently ignore network errors
-      } finally {
-        setLoading(false);
-      }
+      const mapped = result.content.map(toCardProduct);
+      setProducts((prev) => (pageNumber === 0 ? mapped : [...prev, ...mapped]));
+      setTotalPages(result.totalPages);
+      setTotalElements(result.totalElements);
+      setPage(pageNumber);
+      setLoading(false);
     },
-    [keyword, categoryId, brandId],
+    [keyword, categoryId, brandId, sort],
   );
 
   useEffect(() => {
-    loadProducts(0, false);
+    setProducts([]);
+    void loadProducts(0);
   }, [loadProducts]);
 
-  const observer = useRef<IntersectionObserver | null>(null);
-  const lastElementRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      if (loading) return;
-      if (observer.current) observer.current.disconnect();
-
-      observer.current = new IntersectionObserver((entries) => {
-        if (entries[0].isIntersecting && page < totalPages - 1) {
-          loadProducts(page + 1, true);
-        }
-      });
-
-      if (node) observer.current.observe(node);
-    },
-    [loading, page, totalPages, loadProducts],
-  );
+  // Infinite scroll: one observer on a sentinel below the grid.
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node || loading || !hasMore) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) void loadProducts(page + 1);
+      },
+      { rootMargin: "400px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [loading, hasMore, page, loadProducts]);
 
   const updateFilter = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams);
-    if (value) {
-      params.set(key, value);
-    } else {
-      params.delete(key);
-    }
+    if (value) params.set(key, value);
+    else params.delete(key);
     setSearchParams(params, { replace: true });
   };
 
   const clearAllFilters = () => {
-    setSearchParams({}, { replace: true });
+    const params = new URLSearchParams();
+    if (sort !== "newest") params.set("sort", sort);
+    setSearchParams(params, { replace: true });
   };
 
-  const selectedCategoryName = categories.find(
-    (c) => String(c.categoryId) === categoryId,
-  )?.categoryName;
-  const selectedBrandName = brands.find(
-    (b) => String(b.brandId) === brandId,
-  )?.brandName;
+  const selectedCategoryName = categories.find((c) => String(c.categoryId) === categoryId)?.categoryName;
+  const selectedBrandName = brands.find((b) => String(b.brandId) === brandId)?.brandName;
+  const initialLoading = loading && products.length === 0;
 
   return (
-    <div>
-      <main className="pt-2">
-        {/* Show promotional content only on clean homepage */}
-        {!isFiltering && (
-          <>
-            <PromotionCarousel banners={banners} />
-            <QuickCategories categories={categories} />
-            <FlashSale
-              products={flashProducts}
-              endsAt={new Date(
-                Date.now() + 1000 * 60 * 60 * 6,
-              ).toISOString()}
-            />
-          </>
-        )}
+    <div className="pb-8">
+      {!isFiltering && <PromotionCarousel />}
+      <QuickCategories
+        categories={categories}
+        activeId={categoryId}
+        onSelect={(id) => updateFilter("categoryId", id)}
+      />
 
-        {/* Filters bar */}
-        <section className="mx-auto max-w-4xl px-4 py-4 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-slate-900">
-                {isFiltering ? "Kết quả tìm kiếm" : "Gợi ý hôm nay"}
-              </h2>
-              {totalElements > 0 && (
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-                  {totalElements.toLocaleString("vi-VN")} sản phẩm
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              {isFiltering && (
-                <button
-                  onClick={clearAllFilters}
-                  className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
-                >
-                  <X className="h-3 w-3" />
-                  Xóa bộ lọc
-                </button>
-              )}
-              <button
-                onClick={() => setShowFilters(!showFilters)}
-                className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2 text-sm font-medium transition ${
-                  showFilters
-                    ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
-                    : "border-slate-200 bg-white text-slate-700 hover:border-[var(--color-primary)]/50"
-                }`}
-              >
-                <SlidersHorizontal className="h-4 w-4" />
-                Bộ lọc
-                <ChevronDown
-                  className={`h-3.5 w-3.5 transition ${showFilters ? "rotate-180" : ""}`}
-                />
-              </button>
-            </div>
+      <section className="mx-auto max-w-6xl px-4 pt-2 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-bold text-slate-900">
+              {isFiltering ? "Kết quả tìm kiếm" : "Gợi ý hôm nay"}
+            </h2>
+            {totalElements > 0 && (
+              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                {totalElements.toLocaleString("vi-VN")} sản phẩm
+              </span>
+            )}
           </div>
 
-          {/* Active filter tags */}
+          <div className="flex items-center gap-2">
+            <label className="sr-only" htmlFor="sort-select">Sắp xếp</label>
+            <select
+              id="sort-select"
+              value={sort}
+              onChange={(e) => updateFilter("sort", e.target.value === "newest" ? "" : e.target.value)}
+              className="rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 outline-none focus:border-[var(--color-primary)]"
+            >
+              {Object.entries(SORT_OPTIONS).map(([key, o]) => (
+                <option key={key} value={key}>{o.label}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => setShowFilters((v) => !v)}
+              aria-expanded={showFilters}
+              aria-controls="filter-panel"
+              className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2 text-sm font-medium transition ${
+                showFilters
+                  ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-[var(--color-primary)]/50"
+              }`}
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              Bộ lọc
+              <ChevronDown className={`h-3.5 w-3.5 transition ${showFilters ? "rotate-180" : ""}`} />
+            </button>
+          </div>
+        </div>
+
+        {isFiltering && (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {keyword && (
+              <FilterChip
+                label={`Từ khóa: "${keyword}"`}
+                onRemove={() => updateFilter("keyword", "")}
+                tone="bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
+              />
+            )}
+            {selectedCategoryName && (
+              <FilterChip
+                label={`Danh mục: ${selectedCategoryName}`}
+                onRemove={() => updateFilter("categoryId", "")}
+                tone="bg-emerald-50 text-emerald-700"
+              />
+            )}
+            {selectedBrandName && (
+              <FilterChip
+                label={`Thương hiệu: ${selectedBrandName}`}
+                onRemove={() => updateFilter("brandId", "")}
+                tone="bg-amber-50 text-amber-700"
+              />
+            )}
+            <button
+              type="button"
+              onClick={clearAllFilters}
+              className="text-xs font-medium text-slate-500 underline-offset-2 hover:text-slate-800 hover:underline"
+            >
+              Xóa tất cả
+            </button>
+          </div>
+        )}
+
+        {showFilters && (
+          <div id="filter-panel" className="mt-4 grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-slate-700">Danh mục</span>
+              <select value={categoryId} onChange={(e) => updateFilter("categoryId", e.target.value)} className={selectClass}>
+                <option value="">Tất cả danh mục</option>
+                {categories.map((c) => (
+                  <option key={c.categoryId} value={c.categoryId}>{c.categoryName}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-slate-700">Thương hiệu</span>
+              <select value={brandId} onChange={(e) => updateFilter("brandId", e.target.value)} className={selectClass}>
+                <option value="">Tất cả thương hiệu</option>
+                {brands.map((b) => (
+                  <option key={b.brandId} value={b.brandId}>{b.brandName}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
+      </section>
+
+      {!loading && products.length === 0 ? (
+        <div className="mx-auto max-w-6xl px-4 py-16 text-center sm:px-6">
+          <PackageSearch className="mx-auto mb-6 h-20 w-20 text-slate-300" strokeWidth={1.25} />
+          <h3 className="mb-2 text-lg font-semibold text-slate-900">Không tìm thấy sản phẩm</h3>
+          <p className="mb-6 text-slate-500">
+            Rất tiếc, chúng tôi không tìm thấy sản phẩm nào
+            {keyword ? ` phù hợp với "${keyword}"` : " trong mục này"}.
+          </p>
           {isFiltering && (
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              {keyword && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-primary)]/10 px-3 py-1.5 text-xs font-medium text-[var(--color-primary)]">
-                  Từ khóa: "{keyword}"
-                  <button
-                    onClick={() => updateFilter("keyword", "")}
-                    className="ml-0.5 rounded-full p-0.5 hover:bg-[var(--color-primary)]/20"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </span>
-              )}
-              {selectedCategoryName && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700">
-                  Danh mục: {selectedCategoryName}
-                  <button
-                    onClick={() => updateFilter("categoryId", "")}
-                    className="ml-0.5 rounded-full p-0.5 hover:bg-emerald-100"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </span>
-              )}
-              {selectedBrandName && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-700">
-                  Thương hiệu: {selectedBrandName}
-                  <button
-                    onClick={() => updateFilter("brandId", "")}
-                    className="ml-0.5 rounded-full p-0.5 hover:bg-amber-100"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </span>
+            <button type="button" onClick={clearAllFilters} className="btn-primary">
+              Xóa bộ lọc
+            </button>
+          )}
+        </div>
+      ) : (
+        <>
+          <ProductFeed products={products} loading={initialLoading} />
+          {hasMore && (
+            <div ref={sentinelRef} className="flex h-16 items-center justify-center">
+              {loading && (
+                <span
+                  role="status"
+                  aria-label="Đang tải thêm"
+                  className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--color-primary)] border-t-transparent"
+                />
               )}
             </div>
           )}
-
-          {/* Filter panel */}
-          {showFilters && (
-            <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block text-sm font-semibold text-slate-700">
-                    Danh mục
-                  </label>
-                  <select
-                    value={categoryId}
-                    onChange={(e) => updateFilter("categoryId", e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-4 focus:ring-[var(--color-primary)]/10"
-                  >
-                    <option value="">Tất cả danh mục</option>
-                    {categories.map((c) => (
-                      <option key={c.categoryId} value={c.categoryId}>
-                        {c.categoryName}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-sm font-semibold text-slate-700">
-                    Thương hiệu
-                  </label>
-                  <select
-                    value={brandId}
-                    onChange={(e) => updateFilter("brandId", e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-4 focus:ring-[var(--color-primary)]/10"
-                  >
-                    <option value="">Tất cả thương hiệu</option>
-                    {brands.map((b) => (
-                      <option key={b.brandId} value={b.brandId}>
-                        {b.brandName}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </div>
+          {!hasMore && products.length > 0 && (
+            <p className="py-6 text-center text-sm text-slate-500">Bạn đã xem hết sản phẩm</p>
           )}
-        </section>
-
-        {/* Products */}
-        {products.length === 0 && !loading ? (
-          <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
-            <div className="flex justify-center mb-6">
-              <svg className="w-32 h-32 text-slate-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </div>
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">Không tìm thấy sản phẩm</h3>
-            <p className="text-slate-500 mb-6">
-              Rất tiếc, chúng tôi không tìm thấy sản phẩm nào
-              {keyword ? ` phù hợp với "${keyword}"` : " trong mục này"}.
-            </p>
-            {isFiltering ? (
-              <button
-                onClick={clearAllFilters}
-                className="btn-primary"
-              >
-                Xóa bộ lọc
-              </button>
-            ) : (
-              <button
-                onClick={() => document.getElementById("search-input")?.focus()}
-                className="btn-primary"
-              >
-                Khám phá ngay
-              </button>
-            )}
-          </div>
-        ) : (
-          <>
-            <ProductFeed products={products} loading={loading && products.length === 0} />
-
-            {/* Infinite Scroll trigger */}
-            {page < totalPages - 1 && (
-              <div ref={lastElementRef} className="mx-auto flex h-20 max-w-4xl items-center justify-center px-4 pb-8 sm:px-6">
-                {loading && (
-                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--color-primary)] border-t-transparent"></div>
-                )}
-              </div>
-            )}
-            
-            {page >= totalPages - 1 && products.length > 0 && (
-              <div className="mx-auto flex max-w-4xl justify-center py-6 text-sm text-slate-500">
-                Bạn đã xem hết sản phẩm
-              </div>
-            )}
-          </>
-        )}
-      </main>
+        </>
+      )}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import * as customerApi from "../../lib/customerApi";
 import type { CartItem, ShopGroup } from "../../lib/cartTypes";
+import { ProductImage } from "../../components/ProductImage";
 
 function groupByShop(items: CartItem[]): ShopGroup[] {
   const map = new Map<string, ShopGroup>();
@@ -195,12 +196,10 @@ export default function CartPage() {
                       }))
                     }
                   />
-                  <img
-                    src={
-                      it.variantImageUrl || "https://picsum.photos/seed/p/80/80"
-                    }
+                  <ProductImage
+                    src={it.variantImageUrl}
                     alt={it.productName}
-                    className="h-16 w-16 rounded-md object-cover"
+                    className="h-16 w-16 flex-shrink-0 rounded-md"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-medium truncate">

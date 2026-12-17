@@ -1,14 +1,9 @@
-import { API_BASE_URL, authRequest, requestJson } from "./api";
+import { authRequest, requestJson } from "./api";
 
+/** Public GET that resolves to null instead of throwing (catalog/browse data). */
 async function safeJson<T>(path: string): Promise<T | null> {
   try {
-    const res = await fetch(`${API_BASE_URL}${path}`);
-    if (!res.ok) return null;
-    const text = await res.text();
-    if (!text) return null;
-    const parsed = JSON.parse(text);
-    if (!parsed || parsed.code !== 1000) return null;
-    return parsed.result as T;
+    return (await requestJson<T>(path)) ?? null;
   } catch {
     return null;
   }
@@ -30,6 +25,7 @@ export interface ProductShort {
   productUuid: string;
   productName: string;
   minPrice?: number;
+  maxPrice?: number;
   avatarUrl?: string;
 }
 
@@ -147,16 +143,9 @@ export interface CartApiItem {
 export async function getCartItems(
   token?: string,
 ): Promise<CartApiItem[] | null> {
+  if (!token) return null;
   try {
-    const headers: Record<string, string> = { Accept: "application/json" };
-    if (token) headers.Authorization = `Bearer ${token}`;
-    const res = await fetch(`${API_BASE_URL}/cart-item/my-cart`, { headers });
-    if (!res.ok) return null;
-    const text = await res.text();
-    if (!text) return null;
-    const parsed = JSON.parse(text);
-    if (!parsed || parsed.code !== 1000) return null;
-    return parsed.result ?? null;
+    return (await authRequest<CartApiItem[] | null>("/cart-item/my-cart", token)) ?? null;
   } catch {
     return null;
   }
@@ -220,29 +209,11 @@ export async function previewOrder(
   token: string,
   items: Array<{ variantUuid: string; quantity: number }>,
 ) {
-  try {
-    // docs mention GET with body; use POST for reliability
-    const res = await fetch(`${API_BASE_URL}/orders/preview`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(items),
-    });
-    
-    const text = await res.text();
-    if (!text) throw new Error("Empty response from server");
-    
-    const parsed = JSON.parse(text);
-    if (!res.ok || parsed.code !== 1000) {
-       throw new Error(parsed.message || "Failed to preview order");
-    }
-    return parsed.result;
-  } catch (error) {
-    console.error("Preview order error:", error);
-    throw error;
-  }
+  // Docs mention GET with a body; POST is used because browsers drop GET bodies.
+  return authRequest<any>("/orders/preview", token, {
+    method: "POST",
+    body: items,
+  });
 }
 
 export interface CheckoutPayload {
@@ -310,9 +281,7 @@ export async function getMyOrders(
 }
 
 export function getOrderDetail(token: string, orderUuid: string) {
-  return requestJson<OrderDetailResponse>(`/orders/${orderUuid}`, {
-    token,
-  });
+  return authRequest<OrderDetailResponse>(`/orders/${orderUuid}`, token);
 }
 
 export interface UserProfile {
@@ -356,6 +325,3 @@ export async function changePassword(
   });
   return true;
 }
-
-// Silence unused-import warning when only fetch-based helpers are used above.
-void requestJson;

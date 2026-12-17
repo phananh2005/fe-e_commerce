@@ -6,6 +6,7 @@ interface RequestOptions {
   method?: HttpMethod;
   body?: unknown;
   token?: string;
+  headers?: Record<string, string>;
 }
 
 export interface PageResult<T> {
@@ -151,11 +152,11 @@ export type OrderStatus =
 export type UserStatus = "active" | "inactive";
 
 function requestJson<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", body, token } = options;
+  const { method = "GET", body, token, headers } = options;
   if (token) {
-    return authRequest<T>(path, token, { method, body });
+    return authRequest<T>(path, token, { method, body, headers });
   }
-  return publicRequest<T>(path, { method, body });
+  return publicRequest<T>(path, { method, body, headers });
 }
 
 function buildQuery(

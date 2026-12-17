@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
   getCurrentUserInfo,
   introspect,
@@ -105,7 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     void bootstrap();
   }, []);
 
-  const signIn = async ({
+  const signIn = useCallback(async ({
     username,
     password,
   }: {
@@ -147,14 +147,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setSession(nextSession);
     setStatus("authenticated");
     return nextSession;
-  };
+  }, []);
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     setError("");
 
+    // Read tokens from storage: they may have been rotated by a silent refresh.
+    const current = readStoredSession()?.tokens;
     try {
-      if (session?.tokens?.accessToken && session?.tokens?.refreshToken) {
-        await logout(session.tokens.accessToken, session.tokens.refreshToken);
+      if (current?.accessToken && current?.refreshToken) {
+        await logout(current.accessToken, current.refreshToken);
       }
     } catch {
       // Ignore network/logout errors — clear the session regardless.
@@ -163,15 +165,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(null);
       setStatus("unauthenticated");
     }
-  };
+  }, []);
 
-  return (
-    <AuthContext.Provider
-      value={{ status, session, error, setError, signIn, signOut }}
-    >
-      {children}
-    </AuthContext.Provider>
+  const value = useMemo(
+    () => ({ status, session, error, setError, signIn, signOut }),
+    [status, session, error, signIn, signOut],
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

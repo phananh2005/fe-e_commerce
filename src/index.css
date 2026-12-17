@@ -59,6 +59,32 @@ body {
   background: rgba(5, 150, 105, 0.2);
 }
 
+/* Visible keyboard focus everywhere, without showing rings on mouse click. */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Horizontal rails / scroll areas: momentum scrolling, hidden scrollbar. */
+.touch-scroll {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.touch-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @layer components {
   .btn-primary {
     background-color: var(--color-accent);
@@ -101,7 +127,8 @@ body {
     transition: all 200ms ease;
   }
 
-  .card:hover {
+  /* Opt-in hover lift for clickable cards only (static panels should not move). */
+  .card-interactive:hover {
     box-shadow: var(--shadow-lg);
     transform: translateY(-2px);
   }

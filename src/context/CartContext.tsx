@@ -1,10 +1,11 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import * as customerApi from "../lib/customerApi";
+import type { CartApiItem } from "../lib/customerApi";
 import { useAuth } from "./AuthContext";
 
 interface CartContextValue {
   count: number;
-  items: any[];
+  items: CartApiItem[];
   setCount: (n: number) => void;
   refresh: () => Promise<void>;
 }
@@ -16,50 +17,26 @@ const CartContext = createContext<CartContextValue>({
   refresh: async () => {},
 });
 
-export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
-  const { session } = useAuth();
+export function CartProvider({ children }: { children: ReactNode }) {
+  const token = useAuth().session?.tokens?.accessToken;
   const [count, setCount] = useState(0);
-  const [items, setItems] = useState<any[]>([]);
-
-  type CartItem = { cartItemQuantity?: number; quantity?: number; [key: string]: any };
+  const [items, setItems] = useState<CartApiItem[]>([]);
 
   const refresh = useCallback(async () => {
-    const token = session?.tokens?.accessToken;
-    if (!token) {
-      setCount(0);
-      return;
-    }
-    const fetchedItems = await customerApi.getCartItems(token);
-    if (!fetchedItems) {
-      setCount(0);
-      setItems([]);
-      return;
-    }
-    const arr = fetchedItems as CartItem[];
-    const total = arr.reduce(
-      (sum, item) => sum + (item.cartItemQuantity ?? item.quantity ?? 0),
-      0,
-    );
-    setCount(total);
-    setItems(arr);
-  }, [session?.tokens?.accessToken]);
+    const fetched = token ? await customerApi.getCartItems(token) : null;
+    const next = fetched ?? [];
+    setItems(next);
+    setCount(next.reduce((sum, item) => sum + (item.cartItemQuantity ?? 0), 0));
+  }, [token]);
 
+  // Reload whenever the signed-in user changes (login, logout, token refresh).
   useEffect(() => {
-    const token = session?.tokens?.accessToken;
-    if (token) {
-      void refresh();
-    } else {
-      setCount(0);
-    }
-  }, [session?.tokens?.accessToken, refresh]);
+    void refresh();
+  }, [refresh]);
 
-  return (
-    <CartContext.Provider value={{ count, items, setCount, refresh }}>
-      {children}
-    </CartContext.Provider>
-  );
-};
+  const value = useMemo(() => ({ count, items, setCount, refresh }), [count, items, refresh]);
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+}
 
 export const useCart = () => useContext(CartContext);

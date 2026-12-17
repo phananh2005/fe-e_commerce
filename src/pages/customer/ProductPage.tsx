@@ -195,7 +195,7 @@ export default function ProductPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 animate-pulse">
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 animate-pulse">
         <div className="h-4 bg-slate-200 rounded w-1/4 mb-6"></div>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div>
@@ -217,7 +217,7 @@ export default function ProductPage() {
 
   if (error || !product) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-16">
+      <div className="mx-auto max-w-6xl px-4 py-16">
         <p className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           {error || "Không tìm thấy sản phẩm."}
         </p>
@@ -232,7 +232,7 @@ export default function ProductPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
       {/* Breadcrumbs */}
       <nav className="mb-6 flex items-center text-sm text-slate-500">
         <Link to="/" className="hover:text-[var(--color-primary)]">Trang chủ</Link>
