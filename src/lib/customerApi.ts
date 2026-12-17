@@ -281,7 +281,7 @@ export async function getMyOrders(
 }
 
 export function getOrderDetail(token: string, orderUuid: string) {
-  return authRequest<OrderDetailResponse>(`/orders/${orderUuid}`, token);
+  return authRequest<OrderDetailResponse>(`/orders/my-orders/${orderUuid}`, token);
 }
 
 export interface UserProfile {

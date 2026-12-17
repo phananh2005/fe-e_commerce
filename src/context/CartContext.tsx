@@ -18,7 +18,10 @@ const CartContext = createContext<CartContextValue>({
 });
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const token = useAuth().session?.tokens?.accessToken;
+  const session = useAuth().session;
+  // Only customers have a cart; the endpoint answers 403 for staff accounts.
+  const isCustomer = session?.user.roles.includes("ROLE_CUSTOMER") ?? false;
+  const token = isCustomer ? session?.tokens?.accessToken : undefined;
   const [count, setCount] = useState(0);
   const [items, setItems] = useState<CartApiItem[]>([]);
 
