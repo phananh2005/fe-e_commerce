@@ -86,3 +86,4 @@ Lịch sử cập nhật API và hướng dẫn cho Frontend.
 | V4.1.4 | 2026-08-13 | [Chuyển Idempotency-Key từ Đăng ký sang Xác thực SMS](V4_1_4__move_idempotency_from_register_to_verifysms.md) | Có |
 | V4.2.0 | 2026-12-21 | [Thêm tính năng Đánh giá sản phẩm (số sao + bình luận)](V4_2_0__add_product_reviews.md) | Không |
 | V4.3.0 | 2026-12-21 | [Thêm API Gợi ý sản phẩm tương tự](V4_3_0__add_similar_products_api.md) | Không |
+| V4.3.1 | 2026-12-21 | [Mô tả sản phẩm dạng Markdown rút gọn + dữ liệu demo mới](V4_3_1__product_description_markdown_and_demo_seed.md) | Không |

@@ -17,6 +17,7 @@ import { formatCurrency } from "../../lib/format";
 import { StarRating } from "../../components/StarRating";
 import ProductReviews from "../../components/ProductReviews";
 import SimilarProducts from "../../components/SimilarProducts";
+import ProductDescription from "../../components/ProductDescription";
 
 type DetailTab = "description" | "reviews";
 
@@ -502,9 +503,7 @@ export default function ProductPage() {
             <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} className="pt-4">
               {activeTab === "description" ? (
                 product.productDescription ? (
-                  <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600">
-                    {product.productDescription}
-                  </p>
+                  <ProductDescription text={product.productDescription} />
                 ) : (
                   <p className="text-sm text-slate-500 italic">Sản phẩm chưa có mô tả.</p>
                 )
