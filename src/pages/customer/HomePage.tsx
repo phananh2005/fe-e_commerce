@@ -10,8 +10,10 @@ import { toCardProduct, type CardProduct } from "../../lib/product";
 
 const PAGE_SIZE = 20;
 
+// "relevance" sends no sortBy: with a keyword the backend ranks by relevance (_score).
 const SORT_OPTIONS = {
-  newest: { label: "Mới nhất", sortBy: undefined, sortType: undefined },
+  relevance: { label: "Phù hợp nhất", sortBy: undefined, sortType: undefined },
+  newest: { label: "Mới nhất", sortBy: "createdAt", sortType: "desc" },
   priceAsc: { label: "Giá thấp → cao", sortBy: "minPrice", sortType: "asc" },
   priceDesc: { label: "Giá cao → thấp", sortBy: "minPrice", sortType: "desc" },
   ratingDesc: { label: "Đánh giá cao nhất", sortBy: "averageRating", sortType: "desc" },
@@ -42,7 +44,10 @@ export function HomePage() {
   const minRatingParam = searchParams.get("minRating") ?? "";
   const minRating = MIN_RATING_OPTIONS.includes(Number(minRatingParam)) ? minRatingParam : "";
   const sortParam = searchParams.get("sort") ?? "";
-  const sort: SortKey = sortParam in SORT_OPTIONS ? (sortParam as SortKey) : "newest";
+  // Relevance only makes sense with a keyword; it is then the default order.
+  const defaultSort: SortKey = keyword ? "relevance" : "newest";
+  const sort: SortKey =
+    sortParam in SORT_OPTIONS && (sortParam !== "relevance" || keyword) ? (sortParam as SortKey) : defaultSort;
 
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [brands, setBrands] = useState<BrandItem[]>([]);
@@ -127,7 +132,7 @@ export function HomePage() {
 
   const clearAllFilters = () => {
     const params = new URLSearchParams();
-    if (sort !== "newest") params.set("sort", sort);
+    if (sort !== "newest" && sort !== "relevance") params.set("sort", sort);
     setSearchParams(params, { replace: true });
   };
 
@@ -162,12 +167,14 @@ export function HomePage() {
             <select
               id="sort-select"
               value={sort}
-              onChange={(e) => updateFilter("sort", e.target.value === "newest" ? "" : e.target.value)}
+              onChange={(e) => updateFilter("sort", e.target.value === defaultSort ? "" : e.target.value)}
               className="rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 outline-none focus:border-[var(--color-primary)]"
             >
-              {Object.entries(SORT_OPTIONS).map(([key, o]) => (
-                <option key={key} value={key}>{o.label}</option>
-              ))}
+              {Object.entries(SORT_OPTIONS)
+                .filter(([key]) => key !== "relevance" || keyword)
+                .map(([key, o]) => (
+                  <option key={key} value={key}>{o.label}</option>
+                ))}
             </select>
             <button
               type="button"
