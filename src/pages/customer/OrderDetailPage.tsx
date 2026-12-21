@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { getOrderDetail } from "../../lib/customerApi";
 import { ApiError } from "../../lib/api";
 import type { OrderDetailResponse } from "../../lib/customerApi";
 import { formatCurrency, formatDateTime } from "../../lib/format";
 import { translateError, translateOrderStatus } from "../../lib/i18n";
+import { usePendingReviews } from "../../hooks/usePendingReviews";
+import { ReviewModal, type ReviewTarget } from "../../components/ReviewModal";
+import { OrderItemReviewAction } from "../../components/OrderItemReviewAction";
 
 const STATUS_BADGE: Record<string, string> = {
   PENDING: "bg-amber-50 text-amber-700",
@@ -36,6 +39,8 @@ export function OrderDetailPage() {
   const [order, setOrder] = useState<OrderDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [reviewTarget, setReviewTarget] = useState<ReviewTarget | null>(null);
+  const { pending, loaded: pendingLoaded, markReviewed } = usePendingReviews(order?.status === "DELIVERED");
 
   useEffect(() => {
     if (!token || !id) return;
@@ -196,13 +201,18 @@ export function OrderDetailPage() {
                     <p className="text-sm font-semibold text-slate-900">
                       {formatCurrency(item.price, "VND")}
                     </p>
-                    {order.status === "DELIVERED" && item.productUuid && (
-                      <Link
-                        to={`/products/${item.productUuid}#reviews`}
-                        className="text-xs font-medium text-[var(--color-primary)] hover:underline"
-                      >
-                        Đánh giá
-                      </Link>
+                    {order.status === "DELIVERED" && pendingLoaded && (
+                      <OrderItemReviewAction
+                        productUuid={item.productUuid}
+                        pending={pending.has(item.productUuid)}
+                        onReview={() =>
+                          setReviewTarget({
+                            productUuid: item.productUuid,
+                            productName: item.productName,
+                            avatarUrl: item.variantImageUrl,
+                          })
+                        }
+                      />
                     )}
                   </div>
                 </div>
@@ -255,6 +265,12 @@ export function OrderDetailPage() {
           </section>
         </aside>
       </div>
+
+      <ReviewModal
+        target={reviewTarget}
+        onClose={() => setReviewTarget(null)}
+        onSaved={(t) => markReviewed(t.productUuid)}
+      />
     </div>
   );
 }

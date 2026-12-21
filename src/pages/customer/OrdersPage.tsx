@@ -5,6 +5,9 @@ import { getMyOrders } from "../../lib/customerApi";
 import type { OrderSummaryResponse } from "../../lib/customerApi";
 import { formatCurrency } from "../../lib/format";
 import { translateError, translateOrderStatus } from "../../lib/i18n";
+import { usePendingReviews } from "../../hooks/usePendingReviews";
+import { ReviewModal, type ReviewTarget } from "../../components/ReviewModal";
+import { OrderItemReviewAction } from "../../components/OrderItemReviewAction";
 
 const STATUS_BADGE: Record<string, string> = {
   PENDING: "bg-amber-50 text-amber-700",
@@ -23,6 +26,9 @@ export function OrdersPage() {
   const [filterStatus, setFilterStatus] = useState<string>("ALL");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [reviewTarget, setReviewTarget] = useState<ReviewTarget | null>(null);
+  const hasDelivered = orders.some((o) => o.status === "DELIVERED");
+  const { pending, loaded: pendingLoaded, markReviewed } = usePendingReviews(hasDelivered);
 
   const TABS = [
     { key: "ALL", label: "Tất cả" },
@@ -173,9 +179,24 @@ export function OrdersPage() {
                         SL: {item.quantity}
                       </p>
                     </div>
-                    <p className="text-sm font-semibold text-slate-900">
-                      {formatCurrency(item.price, "VND")}
-                    </p>
+                    <div className="flex flex-col items-end gap-1">
+                      <p className="text-sm font-semibold text-slate-900">
+                        {formatCurrency(item.price, "VND")}
+                      </p>
+                      {order.status === "DELIVERED" && pendingLoaded && (
+                        <OrderItemReviewAction
+                          productUuid={item.productUuid}
+                          pending={pending.has(item.productUuid)}
+                          onReview={() =>
+                            setReviewTarget({
+                              productUuid: item.productUuid,
+                              productName: item.productName,
+                              avatarUrl: item.variantImageUrl,
+                            })
+                          }
+                        />
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -183,6 +204,12 @@ export function OrdersPage() {
           ))}
         </div>
       )}
+
+      <ReviewModal
+        target={reviewTarget}
+        onClose={() => setReviewTarget(null)}
+        onSaved={(t) => markReviewed(t.productUuid)}
+      />
     </div>
   );
 }

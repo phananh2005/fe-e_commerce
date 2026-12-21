@@ -5,6 +5,7 @@ const FOOTER_LINKS = [
   { to: "/", label: "Trang chủ" },
   { to: "/cart", label: "Giỏ hàng" },
   { to: "/orders", label: "Đơn hàng của tôi" },
+  { to: "/reviews", label: "Đánh giá của tôi" },
   { to: "/account", label: "Tài khoản" },
 ];
 

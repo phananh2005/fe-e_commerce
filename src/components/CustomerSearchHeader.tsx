@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   ShoppingCart,
+  Star,
   User as UserIcon,
   UserPlus,
 } from "lucide-react";
@@ -66,6 +67,7 @@ function AccountMenu() {
 
   const isAuthed = status === "authenticated";
   const isAdmin = session?.user.roles.some((r) => ADMIN_ROLES.includes(r)) ?? false;
+  const isCustomer = session?.user.roles.some((r) => r.endsWith("CUSTOMER")) ?? false;
   const item = "flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-700 transition hover:bg-slate-50";
 
   const handleSignOut = async () => {
@@ -109,6 +111,11 @@ function AccountMenu() {
               <Link role="menuitem" to="/orders" className={item}>
                 <ClipboardList className="h-4 w-4" /> Đơn hàng
               </Link>
+              {isCustomer && (
+                <Link role="menuitem" to="/reviews" className={item}>
+                  <Star className="h-4 w-4" /> Đánh giá của tôi
+                </Link>
+              )}
               {isAdmin && (
                 <Link role="menuitem" to="/admin/dashboard" className={item}>
                   <ShieldCheck className="h-4 w-4" /> Trang quản trị

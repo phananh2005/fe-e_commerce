@@ -23,6 +23,7 @@ const CheckoutPage = lazy(() => import("./pages/customer/CheckoutPage"));
 const OrderSuccessPage = lazy(() => import("./pages/customer/OrderSuccessPage"));
 const CustomerOrdersPage = lazyNamed(() => import("./pages/customer/OrdersPage"), "OrdersPage");
 const OrderDetailPage = lazyNamed(() => import("./pages/customer/OrderDetailPage"), "OrderDetailPage");
+const MyReviewsPage = lazyNamed(() => import("./pages/customer/MyReviewsPage"), "MyReviewsPage");
 
 // Shared
 const AccountPage = lazy(() => import("./pages/shared/AccountPage"));
@@ -61,6 +62,7 @@ export const router = createBrowserRouter(
           <Route path="/account" element={page(<AccountPage />)} />
           <Route path="/orders" element={page(<CustomerOrdersPage />)} />
           <Route path="/orders/:id" element={page(<OrderDetailPage />)} />
+          <Route path="/reviews" element={page(<MyReviewsPage />)} />
         </Route>
       </Route>
 

@@ -202,6 +202,53 @@ export async function createReview(token: string, productUuid: string, payload: 
   });
 }
 
+export interface MyReviewItem {
+  reviewUuid: string;
+  rating: number;
+  comment?: string | null;
+  createdAt: string;
+  modifiedAt?: string;
+  productUuid: string;
+  productName: string;
+  avatarUrl?: string | null;
+}
+
+export interface PendingReviewItem {
+  productUuid: string;
+  productName: string;
+  avatarUrl?: string | null;
+  orderUuid: string;
+  deliveredAt: string;
+}
+
+export interface PageResult<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+}
+
+async function getReviewPage<T>(path: string, token: string, page: number, size: number): Promise<PageResult<T>> {
+  const r = await authRequest<{ content: T[]; page?: { totalElements: number; totalPages: number } }>(
+    `${path}?page=${page}&size=${size}`,
+    token,
+  );
+  return {
+    content: r?.content ?? [],
+    totalElements: r?.page?.totalElements ?? 0,
+    totalPages: r?.page?.totalPages ?? 0,
+  };
+}
+
+/** Reviews written by the current customer, most recently edited first. */
+export function getMyReviews(token: string, page = 0, size = 10) {
+  return getReviewPage<MyReviewItem>("/reviews/me", token, page, size);
+}
+
+/** Products the current customer received but has not reviewed yet, latest delivery first. */
+export function getPendingReviews(token: string, page = 0, size = 10) {
+  return getReviewPage<PendingReviewItem>("/reviews/pending", token, page, size);
+}
+
 export function updateReview(token: string, productUuid: string, payload: ReviewPayload) {
   return authRequest<ProductReview>(`/reviews/product/${productUuid}`, token, {
     method: "PUT",
