@@ -20,6 +20,6 @@ FE hiển thị bằng component `ProductDescription` (không dùng `dangerously
 Elasticsearch chỉ index phần chữ (đã bỏ ảnh và ký hiệu), nên tìm kiếm và "sản phẩm tương tự" không bị ảnh hưởng bởi URL ảnh.
 
 ## Dữ liệu demo
-- 184 sản phẩm / 20 danh mục / 56 thương hiệu, mô tả dài (~1.200 ký tự, có 1–3 ảnh).
-- Mặc định 80 khách hàng, 1.000 đơn hàng trong 180 ngày, ~65% lượt mua đã giao có đánh giá.
-- Tài khoản: `storeadmin`, `shipper`, `customer01`…`customer80`, mật khẩu `123456`.
+- 552 sản phẩm (184 sản phẩm gốc + 2 phiên bản mỗi sản phẩm) / 20 danh mục / 56 thương hiệu, mô tả dài (~1.200 ký tự, có 1–3 ảnh).
+- Mặc định 300 khách hàng, 5.000 đơn hàng trong 180 ngày, ~65% lượt mua đã giao có đánh giá.
+- Tài khoản: `storeadmin`, `shipper`, `customer001`…`customer300`, mật khẩu `123456`. Admin: `admin` / `admin`.

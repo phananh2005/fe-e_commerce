@@ -10,7 +10,7 @@ const ADMIN_ROLES = ["ROLE_SUPER_ADMIN", "ROLE_STORE_ADMIN"];
 /** Demo accounts created by the backend seeders (admin seeder + DemoDataSeeder). */
 const DEMO_ACCOUNTS = [
   { label: "Admin", username: "admin", password: "admin", icon: ShieldCheck },
-  { label: "Khách hàng", username: "customer01", password: "123456", icon: User },
+  { label: "Khách hàng", username: "customer001", password: "123456", icon: User },
 ];
 
 /** Shown in `vite dev`, or in a build made with VITE_SHOW_DEMO_LOGIN=true. */
