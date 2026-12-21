@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { getOrderDetail } from "../../lib/customerApi";
 import { ApiError } from "../../lib/api";
@@ -192,9 +192,19 @@ export function OrderDetailPage() {
                       SL: {item.quantity}
                     </p>
                   </div>
-                  <p className="text-sm font-semibold text-slate-900">
-                    {formatCurrency(item.price, "VND")}
-                  </p>
+                  <div className="flex flex-col items-end gap-1">
+                    <p className="text-sm font-semibold text-slate-900">
+                      {formatCurrency(item.price, "VND")}
+                    </p>
+                    {order.status === "DELIVERED" && item.productUuid && (
+                      <Link
+                        to={`/products/${item.productUuid}#reviews`}
+                        className="text-xs font-medium text-[var(--color-primary)] hover:underline"
+                      >
+                        Đánh giá
+                      </Link>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

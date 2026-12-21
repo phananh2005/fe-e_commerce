@@ -14,8 +14,11 @@ const SORT_OPTIONS = {
   newest: { label: "Mới nhất", sortBy: undefined, sortType: undefined },
   priceAsc: { label: "Giá thấp → cao", sortBy: "minPrice", sortType: "asc" },
   priceDesc: { label: "Giá cao → thấp", sortBy: "minPrice", sortType: "desc" },
+  ratingDesc: { label: "Đánh giá cao nhất", sortBy: "averageRating", sortType: "desc" },
 } as const;
 type SortKey = keyof typeof SORT_OPTIONS;
+
+const MIN_RATING_OPTIONS = [4, 3, 2, 1];
 
 const selectClass =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-4 focus:ring-[var(--color-primary)]/10";
@@ -36,6 +39,8 @@ export function HomePage() {
   const keyword = searchParams.get("keyword") ?? "";
   const categoryId = searchParams.get("categoryId") ?? "";
   const brandId = searchParams.get("brandId") ?? "";
+  const minRatingParam = searchParams.get("minRating") ?? "";
+  const minRating = MIN_RATING_OPTIONS.includes(Number(minRatingParam)) ? minRatingParam : "";
   const sortParam = searchParams.get("sort") ?? "";
   const sort: SortKey = sortParam in SORT_OPTIONS ? (sortParam as SortKey) : "newest";
 
@@ -48,7 +53,7 @@ export function HomePage() {
   const [loading, setLoading] = useState(true);
   const [showFilters, setShowFilters] = useState(false);
 
-  const isFiltering = !!(keyword || categoryId || brandId);
+  const isFiltering = !!(keyword || categoryId || brandId || minRating);
   const hasMore = page < totalPages - 1;
 
   useEffect(() => {
@@ -75,6 +80,7 @@ export function HomePage() {
         keyword: keyword || undefined,
         categoryId: categoryId || undefined,
         brandId: brandId || undefined,
+        minRating: minRating || undefined,
         page: pageNumber,
         size: PAGE_SIZE,
         sortBy,
@@ -89,7 +95,7 @@ export function HomePage() {
       setPage(pageNumber);
       setLoading(false);
     },
-    [keyword, categoryId, brandId, sort],
+    [keyword, categoryId, brandId, minRating, sort],
   );
 
   useEffect(() => {
@@ -204,6 +210,13 @@ export function HomePage() {
                 tone="bg-amber-50 text-amber-700"
               />
             )}
+            {minRating && (
+              <FilterChip
+                label={`Từ ${minRating} sao trở lên`}
+                onRemove={() => updateFilter("minRating", "")}
+                tone="bg-yellow-50 text-yellow-800"
+              />
+            )}
             <button
               type="button"
               onClick={clearAllFilters}
@@ -215,7 +228,7 @@ export function HomePage() {
         )}
 
         {showFilters && (
-          <div id="filter-panel" className="mt-4 grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2">
+          <div id="filter-panel" className="mt-4 grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-3">
             <label className="block">
               <span className="mb-1.5 block text-sm font-semibold text-slate-700">Danh mục</span>
               <select value={categoryId} onChange={(e) => updateFilter("categoryId", e.target.value)} className={selectClass}>
@@ -231,6 +244,15 @@ export function HomePage() {
                 <option value="">Tất cả thương hiệu</option>
                 {brands.map((b) => (
                   <option key={b.brandId} value={b.brandId}>{b.brandName}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-sm font-semibold text-slate-700">Đánh giá</span>
+              <select value={minRating} onChange={(e) => updateFilter("minRating", e.target.value)} className={selectClass}>
+                <option value="">Tất cả đánh giá</option>
+                {MIN_RATING_OPTIONS.map((r) => (
+                  <option key={r} value={r}>Từ {r} sao trở lên</option>
                 ))}
               </select>
             </label>

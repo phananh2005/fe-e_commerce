@@ -6,6 +6,8 @@ export interface CardProduct {
   image?: string;
   title: string;
   price: string;
+  rating?: number;
+  reviewCount?: number;
 }
 
 interface ProductLike {
@@ -14,6 +16,8 @@ interface ProductLike {
   avatarUrl?: string;
   minPrice?: number;
   maxPrice?: number;
+  averageRating?: number;
+  reviewCount?: number;
 }
 
 export function formatPriceRange(min?: number, max?: number) {
@@ -28,5 +32,7 @@ export function toCardProduct(p: ProductLike): CardProduct {
     image: p.avatarUrl || undefined,
     title: p.productName,
     price: formatPriceRange(p.minPrice, p.maxPrice),
+    rating: p.averageRating,
+    reviewCount: p.reviewCount,
   };
 }

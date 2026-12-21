@@ -2,8 +2,9 @@ import { memo } from "react";
 import { Link } from "react-router-dom";
 import type { CardProduct } from "../lib/product";
 import { ProductImage } from "./ProductImage";
+import { Star } from "lucide-react";
 
-export const ProductCard = memo(function ProductCard({ id, image, title, price }: CardProduct) {
+export const ProductCard = memo(function ProductCard({ id, image, title, price, rating, reviewCount }: CardProduct) {
   return (
     <Link
       to={`/products/${id}`}
@@ -21,6 +22,13 @@ export const ProductCard = memo(function ProductCard({ id, image, title, price }
           {title}
         </h3>
         <div className="mt-auto text-base font-bold text-[var(--color-primary)]">{price}</div>
+        {!!reviewCount && rating != null && (
+          <div className="flex items-center gap-1 text-xs text-slate-500" aria-label={`${rating.toFixed(1)} sao, ${reviewCount} đánh giá`}>
+            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden />
+            <span className="font-medium text-slate-700">{rating.toFixed(1)}</span>
+            <span>({reviewCount.toLocaleString("vi-VN")})</span>
+          </div>
+        )}
       </div>
     </Link>
   );

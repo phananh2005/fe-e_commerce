@@ -26,6 +26,10 @@ export const ERROR_MAPPINGS: Record<string, string> = {
   "Failed to load order": "Không thể tải chi tiết đơn hàng.",
   "Unable to save user": "Không thể lưu thông tin người dùng.",
   "Cannot generate token": "Lỗi tạo phiên đăng nhập.",
+  "Review not found": "Bạn chưa đánh giá sản phẩm này.",
+  "You have already reviewed this product": "Bạn đã đánh giá sản phẩm này rồi.",
+  "You can only review products from your delivered orders": "Chỉ khách đã nhận hàng mới được đánh giá sản phẩm.",
+  "Concurrent update error": "Dữ liệu vừa được cập nhật ở nơi khác, vui lòng tải lại trang.",
 };
 
 export const translateError = (error: unknown): string => {

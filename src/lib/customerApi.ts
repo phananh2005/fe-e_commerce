@@ -27,6 +27,8 @@ export interface ProductShort {
   minPrice?: number;
   maxPrice?: number;
   avatarUrl?: string;
+  averageRating?: number;
+  reviewCount?: number;
 }
 
 export async function getCategories(): Promise<CategoryItem[]> {
@@ -43,6 +45,7 @@ export interface SearchProductsParams {
   keyword?: string;
   categoryId?: number | string;
   brandId?: number | string;
+  minRating?: number | string;
   page?: number;
   size?: number;
   sortBy?: string;
@@ -63,6 +66,7 @@ export async function searchProductsPage(
   if (params.keyword) search.set("keyword", params.keyword);
   if (params.categoryId) search.set("categoryId", String(params.categoryId));
   if (params.brandId) search.set("brandId", String(params.brandId));
+  if (params.minRating) search.set("minRating", String(params.minRating));
   search.set("page", String(params.page ?? 0));
   search.set("size", String(params.size ?? 20));
   if (params.sortBy) search.set("sortBy", params.sortBy);
@@ -115,6 +119,8 @@ export interface ProductDetail {
   categoryName?: string;
   minPrice?: number;
   maxPrice?: number;
+  averageRating?: number;
+  reviewCount?: number;
   status?: string;
   variants?: ProductVariant[];
   createdAt?: string;
@@ -125,6 +131,82 @@ export interface ProductDetail {
 
 export async function getProduct(uuid: string): Promise<ProductDetail | null> {
   return await safeJson<ProductDetail>(`/product/${uuid}`);
+}
+
+/** Similar products (Elasticsearch more_like_this). Empty list on failure. */
+export async function getSimilarProducts(uuid: string, size = 10): Promise<ProductShort[]> {
+  const r = await safeJson<ProductShort[]>(`/product/${uuid}/similar?size=${size}`);
+  return r ?? [];
+}
+
+// Product reviews
+export interface ProductReview {
+  reviewUuid: string;
+  rating: number;
+  comment?: string | null;
+  reviewerName: string;
+  createdAt: string;
+  modifiedAt?: string;
+}
+
+export interface MyProductReview {
+  hasDeliveredOrder: boolean;
+  canReview: boolean;
+  review: ProductReview | null;
+}
+
+export interface ReviewPage {
+  content: ProductReview[];
+  totalElements: number;
+  totalPages: number;
+}
+
+export async function getProductReviews(
+  uuid: string,
+  params: { rating?: number; page?: number; size?: number; sortBy?: "createdAt" | "rating"; sortType?: "asc" | "desc" } = {},
+): Promise<ReviewPage> {
+  const search = new URLSearchParams();
+  if (params.rating) search.set("rating", String(params.rating));
+  search.set("page", String(params.page ?? 0));
+  search.set("size", String(params.size ?? 10));
+  if (params.sortBy) search.set("sortBy", params.sortBy);
+  if (params.sortType) search.set("sortType", params.sortType);
+
+  const r = await requestJson<{
+    content: ProductReview[];
+    page?: { totalElements: number; totalPages: number };
+  }>(`/product/${uuid}/reviews?${search.toString()}`);
+
+  return {
+    content: r?.content ?? [],
+    totalElements: r?.page?.totalElements ?? 0,
+    totalPages: r?.page?.totalPages ?? 0,
+  };
+}
+
+export function getMyReview(token: string, productUuid: string) {
+  return authRequest<MyProductReview>(`/reviews/product/${productUuid}/me`, token);
+}
+
+export interface ReviewPayload {
+  rating: number;
+  comment?: string;
+}
+
+/** Backend returns 204 No Content on success. */
+export async function createReview(token: string, productUuid: string, payload: ReviewPayload) {
+  await authRequest<void>(`/reviews/product/${productUuid}`, token, {
+    method: "POST",
+    body: payload,
+    headers: { "Idempotency-Key": crypto.randomUUID() },
+  });
+}
+
+export function updateReview(token: string, productUuid: string, payload: ReviewPayload) {
+  return authRequest<ProductReview>(`/reviews/product/${productUuid}`, token, {
+    method: "PUT",
+    body: payload,
+  });
 }
 
 export interface CartApiItem {

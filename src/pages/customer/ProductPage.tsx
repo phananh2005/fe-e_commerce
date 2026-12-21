@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Minus,
   Plus,
@@ -6,7 +6,7 @@ import {
   CreditCard,
   ZoomIn,
 } from "lucide-react";
-import { useNavigate, useParams, Link } from "react-router-dom";
+import { useNavigate, useParams, Link, useLocation } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import * as customerApi from "../../lib/customerApi";
@@ -14,10 +14,16 @@ import type { ProductDetail } from "../../lib/customerApi";
 import { useCart } from "../../context/CartContext";
 import { useToast } from "../../context/ToastContext";
 import { formatCurrency } from "../../lib/format";
+import { StarRating } from "../../components/StarRating";
+import ProductReviews from "../../components/ProductReviews";
+import SimilarProducts from "../../components/SimilarProducts";
+
+type DetailTab = "description" | "reviews";
 
 export default function ProductPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { status, session } = useAuth();
   const cartCtx = useCart();
   const toast = useToast();
@@ -31,12 +37,22 @@ export default function ProductPage() {
   const [zoomed, setZoomed] = useState(false);
   const [btnAnim, setBtnAnim] = useState(false);
   const imgRef = useRef<HTMLImageElement | null>(null);
+  const tabsRef = useRef<HTMLDivElement | null>(null);
+  const [activeTab, setActiveTab] = useState<DetailTab>("description");
+
+  const openReviews = useCallback(() => {
+    setActiveTab("reviews");
+    // Wait for the tab panel to render before scrolling.
+    requestAnimationFrame(() => tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }, []);
 
   useEffect(() => {
     if (!id) return;
     let active = true;
     setLoading(true);
     setError("");
+    setActiveTab("description");
+    if (location.hash !== "#reviews") window.scrollTo({ top: 0 });
 
     (async () => {
       try {
@@ -59,7 +75,24 @@ export default function ProductPage() {
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  // Deep link from order detail: /products/:id#reviews
+  useEffect(() => {
+    if (!loading && product && location.hash === "#reviews") openReviews();
+  }, [loading, product, location.hash, openReviews]);
+
+  // After the user reviews, refresh only the rating summary (keeps selected variant/quantity).
+  const refreshRating = useCallback(async () => {
+    if (!id) return;
+    const fresh = await customerApi.getProduct(id);
+    if (!fresh) return;
+    setProduct((p) => (p ? { ...p, averageRating: fresh.averageRating, reviewCount: fresh.reviewCount } : p));
+  }, [id]);
+
+  const averageRating = product?.averageRating ?? 0;
+  const reviewCount = product?.reviewCount ?? 0;
 
   const variants = useMemo(() => product?.variants ?? [], [product]);
 
@@ -316,6 +349,25 @@ export default function ProductPage() {
             {product.productName}
           </h1>
 
+          <button
+            type="button"
+            onClick={openReviews}
+            className="mt-2 inline-flex items-center gap-2 text-sm text-slate-600 hover:text-[var(--color-primary)]"
+          >
+            {reviewCount > 0 ? (
+              <>
+                <span className="font-semibold text-slate-800">{averageRating.toFixed(1)}</span>
+                <StarRating value={averageRating} />
+                <span className="underline-offset-2 hover:underline">({reviewCount.toLocaleString("vi-VN")} đánh giá)</span>
+              </>
+            ) : (
+              <>
+                <StarRating value={0} />
+                <span className="underline-offset-2 hover:underline">Chưa có đánh giá</span>
+              </>
+            )}
+          </button>
+
           {(product.brandName || product.categoryName) && (
             <div className="mt-2 flex flex-wrap gap-2 text-xs">
               {product.brandName && (
@@ -420,27 +472,56 @@ export default function ProductPage() {
           </div>
 
           {/* Tabs for description / reviews */}
-          <div className="mt-8">
-            <div className="flex border-b border-slate-200">
-              <button className="border-b-2 border-[var(--color-primary)] px-4 py-3 text-sm font-semibold text-[var(--color-primary)]">
-                Mô tả sản phẩm
-              </button>
-              <button className="border-b-2 border-transparent px-4 py-3 text-sm font-medium text-slate-500 hover:text-slate-700">
-                Đánh giá (0)
-              </button>
+          <div ref={tabsRef} className="mt-8 scroll-mt-24">
+            <div role="tablist" aria-label="Thông tin sản phẩm" className="flex border-b border-slate-200">
+              {([
+                ["description", "Mô tả sản phẩm"],
+                ["reviews", `Đánh giá (${reviewCount.toLocaleString("vi-VN")})`],
+              ] as const).map(([key, label]) => {
+                const selected = activeTab === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    id={`tab-${key}`}
+                    aria-selected={selected}
+                    aria-controls={`panel-${key}`}
+                    onClick={() => setActiveTab(key)}
+                    className={`border-b-2 px-4 py-3 text-sm transition ${
+                      selected
+                        ? "border-[var(--color-primary)] font-semibold text-[var(--color-primary)]"
+                        : "border-transparent font-medium text-slate-500 hover:text-slate-700"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
             </div>
-            <div className="pt-4">
-              {product.productDescription ? (
-                <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600">
-                  {product.productDescription}
-                </p>
+            <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} className="pt-4">
+              {activeTab === "description" ? (
+                product.productDescription ? (
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600">
+                    {product.productDescription}
+                  </p>
+                ) : (
+                  <p className="text-sm text-slate-500 italic">Sản phẩm chưa có mô tả.</p>
+                )
               ) : (
-                <p className="text-sm text-slate-500 italic">Sản phẩm chưa có mô tả.</p>
+                <ProductReviews
+                  productUuid={product.productUuid}
+                  averageRating={averageRating}
+                  reviewCount={reviewCount}
+                  onChanged={refreshRating}
+                />
               )}
             </div>
           </div>
         </div>
       </div>
+
+      <SimilarProducts productUuid={product.productUuid} />
     </div>
   );
 }
