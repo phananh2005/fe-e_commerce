@@ -1,5 +1,7 @@
 import { API_BASE_URL } from "./api";
 
+type UploadFolder = "brand" | "category" | "product" | "variant" | "banner";
+
 interface CloudinarySignatureResponse {
   signature: string;
   timestamp: number;
@@ -10,7 +12,7 @@ interface CloudinarySignatureResponse {
 
 export async function getCloudinarySignature(
   token: string,
-  folder: "brand" | "category" | "product" | "variant"
+  folder: UploadFolder
 ): Promise<CloudinarySignatureResponse | null> {
   try {
     const res = await fetch(`${API_BASE_URL}/cloudinary/signature?folder=${folder}`, {
@@ -29,7 +31,7 @@ export async function getCloudinarySignature(
 export async function uploadImageToCloudinary(
   file: File,
   token: string,
-  folder: "brand" | "category" | "product" | "variant"
+  folder: UploadFolder
 ): Promise<string> {
   const signatureData = await getCloudinarySignature(token, folder);
   if (!signatureData) {

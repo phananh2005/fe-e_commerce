@@ -757,3 +757,49 @@ export function updateVoucher(token: string, uuid: string, body: VoucherBody) {
 export function updateVoucherStatus(token: string, uuid: string, status: "ACTIVE" | "INACTIVE") {
   return requestJson<void>(`/management/vouchers/${uuid}/${status}`, { method: "PATCH", token });
 }
+
+export interface BannerBody {
+  title: string;
+  imageUrl: string;
+  linkUrl: string | null;
+  displayOrder: number;
+  startAt: string;
+  /** null = never ends */
+  endAt: string | null;
+}
+
+export interface Banner extends BannerBody {
+  uuid: string;
+  isEnabled: boolean;
+}
+
+export function searchBanners(
+  token: string,
+  params: { title?: string; enabled?: boolean | null; page?: number; size?: number },
+) {
+  return requestJson<PageResult<Banner>>(
+    `/management/banners/search${buildQuery({ ...params, enabled: params.enabled ?? undefined })}`,
+    { token },
+  );
+}
+
+export function createBanner(token: string, body: BannerBody) {
+  return requestJson<void>("/management/banners", {
+    method: "POST",
+    token,
+    body,
+    headers: { "Idempotency-Key": crypto.randomUUID() },
+  });
+}
+
+export function updateBanner(token: string, uuid: string, body: BannerBody) {
+  return requestJson<void>(`/management/banners/${uuid}`, { method: "PUT", token, body });
+}
+
+export function updateBannerStatus(token: string, uuid: string, status: "ACTIVE" | "INACTIVE") {
+  return requestJson<void>(`/management/banners/${uuid}/${status}`, { method: "PATCH", token });
+}
+
+export function deleteBanner(token: string, uuid: string) {
+  return requestJson<void>(`/management/banners/${uuid}`, { method: "DELETE", token });
+}

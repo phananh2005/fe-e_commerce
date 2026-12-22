@@ -90,3 +90,5 @@ Lịch sử cập nhật API và hướng dẫn cho Frontend.
 | V4.3.2 | 2026-12-21 | [Xếp hạng tìm kiếm theo độ liên quan](V4_3_2__search_relevance_ranking.md) | Không |
 | V4.4.0 | 2026-12-21 | [Trang "Đánh giá của tôi" và sản phẩm chờ đánh giá](V4_4_0__my_reviews_and_pending_reviews.md) | Không |
 | V4.5.0 | 2026-12-22 | [State machine đơn hàng và mã giảm giá (voucher)](V4_5_0__order_state_machine_and_vouchers.md) | Có |
+| V4.6.0 | 2026-12-22 | [Chat giữa khách hàng và shop](V4_6_0__add_customer_shop_chat.md) | Không |
+| V4.7.0 | 2026-12-22 | [Quản lý banner trang chủ](V4_7_0__add_home_banners.md) | Không |

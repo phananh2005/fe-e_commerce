@@ -4,6 +4,7 @@ import {
   Plus,
   ShoppingCart,
   CreditCard,
+  MessageCircle,
   ZoomIn,
 } from "lucide-react";
 import { useNavigate, useParams, Link, useLocation } from "react-router-dom";
@@ -12,6 +13,8 @@ import { useAuth } from "../../context/AuthContext";
 import * as customerApi from "../../lib/customerApi";
 import type { ProductDetail } from "../../lib/customerApi";
 import { useCart } from "../../context/CartContext";
+import { useChatPanel } from "../../context/ChatContext";
+import { useCanChat, useOpenChat } from "../../components/chat/ChatWidget";
 import { useToast } from "../../context/ToastContext";
 import { formatCurrency } from "../../lib/format";
 import { StarRating } from "../../components/StarRating";
@@ -28,6 +31,9 @@ export default function ProductPage() {
   const { status, session } = useAuth();
   const cartCtx = useCart();
   const toast = useToast();
+  const { setViewingProduct } = useChatPanel();
+  const canChat = useCanChat();
+  const openChat = useOpenChat();
 
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -78,6 +84,13 @@ export default function ProductPage() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  // Lets the chat attach this product to the next message.
+  useEffect(() => {
+    if (!product || product.productUuid !== id) return;
+    setViewingProduct({ productUuid: product.productUuid, productName: product.productName, avatarUrl: product.avatarUrl });
+    return () => setViewingProduct(null);
+  }, [product, id, setViewingProduct]);
 
   // Deep link from order detail: /products/:id#reviews
   useEffect(() => {
@@ -470,6 +483,15 @@ export default function ProductPage() {
                 <CreditCard className="h-4 w-4" /> Mua ngay
               </button>
             </div>
+            {canChat && (
+              <button
+                type="button"
+                onClick={openChat}
+                className="inline-flex items-center gap-2 self-start py-2 text-sm font-semibold text-[var(--color-primary)] hover:underline"
+              >
+                <MessageCircle className="h-4 w-4" /> Chat tư vấn sản phẩm này
+              </button>
+            )}
           </div>
 
           {/* Tabs for description / reviews */}

@@ -36,6 +36,8 @@ export const ERROR_MAPPINGS: Record<string, string> = {
   "Voucher has been used up": "Mã giảm giá đã hết lượt sử dụng.",
   "You have used this voucher the maximum number of times": "Bạn đã dùng hết lượt của mã giảm giá này.",
   "Order does not reach the minimum value for this voucher": "Đơn hàng chưa đạt giá trị tối thiểu của mã giảm giá.",
+  "Conversation not found": "Cuộc trò chuyện không tồn tại.",
+  "Banner not found": "Banner không tồn tại.",
   "Invalid request": "Dữ liệu không hợp lệ.",
   "Concurrent update error": "Dữ liệu vừa được cập nhật ở nơi khác, vui lòng tải lại trang.",
 };

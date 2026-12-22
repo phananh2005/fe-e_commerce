@@ -1,5 +1,6 @@
 import { Link, Outlet } from "react-router-dom";
 import { CustomerSearchHeader } from "../components/CustomerSearchHeader";
+import { ChatWidget } from "../components/chat/ChatWidget";
 
 const FOOTER_LINKS = [
   { to: "/", label: "Trang chủ" },
@@ -42,6 +43,8 @@ export function CustomerLayout() {
           © {new Date().getFullYear()} e-commerce. All rights reserved.
         </div>
       </footer>
+
+      <ChatWidget />
     </div>
   );
 }

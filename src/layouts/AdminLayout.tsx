@@ -14,9 +14,12 @@ import {
   FolderTree,
   Tag,
   TicketPercent,
+  Images,
+  MessageCircle,
 } from "lucide-react";
 import { useLocation, useNavigate, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useUnreadCount } from "../hooks/useChat";
 import { translateRole } from "../lib/i18n";
 
 const navigationItems = [
@@ -33,6 +36,8 @@ const navigationItems = [
   { label: "Người dùng", path: "/admin/users", icon: Users },
   { label: "Đơn hàng", path: "/admin/orders", icon: ReceiptText },
   { label: "Mã giảm giá", path: "/admin/vouchers", icon: TicketPercent },
+  { label: "Banner", path: "/admin/banners", icon: Images },
+  { label: "Tin nhắn", path: "/admin/chat", icon: MessageCircle },
   { label: "Thông tin tài khoản", path: "/admin/account", icon: UserCog },
 ];
 
@@ -58,6 +63,7 @@ function getPageTitle(pathname: string) {
 
 export function AdminLayout() {
   const { session, signOut } = useAuth();
+  const unreadChats = useUnreadCount("STAFF", !!session);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [productMenuOpen, setProductMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -217,6 +223,11 @@ export function AdminLayout() {
               >
                 <Icon className="h-5 w-5 shrink-0" />
                 <span>{item.label}</span>
+                {item.path === "/admin/chat" && unreadChats > 0 && (
+                  <span aria-label={`${unreadChats} cuộc trò chuyện chưa đọc`} className="ml-auto rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">
+                    {unreadChats > 99 ? "99+" : unreadChats}
+                  </span>
+                )}
               </NavLink>
             );
           })}
@@ -324,6 +335,11 @@ export function AdminLayout() {
               >
                 <Icon className="h-5 w-5 shrink-0" />
                 <span>{item.label}</span>
+                {item.path === "/admin/chat" && unreadChats > 0 && (
+                  <span aria-label={`${unreadChats} cuộc trò chuyện chưa đọc`} className="ml-auto rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">
+                    {unreadChats > 99 ? "99+" : unreadChats}
+                  </span>
+                )}
               </NavLink>
             );
           })}

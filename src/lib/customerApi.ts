@@ -41,6 +41,18 @@ export async function getBrands(): Promise<BrandItem[]> {
   return r ?? [];
 }
 
+export interface HomeBanner {
+  uuid: string;
+  title: string;
+  imageUrl: string;
+  linkUrl: string | null;
+}
+
+/** Banners to show now, in display order. */
+export async function getBanners(): Promise<HomeBanner[]> {
+  return (await safeJson<HomeBanner[]>("/banners")) ?? [];
+}
+
 export interface SearchProductsParams {
   keyword?: string;
   categoryId?: number | string;
