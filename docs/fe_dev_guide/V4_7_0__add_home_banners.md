@@ -30,7 +30,7 @@ Không có banner nào thì trả mảng rỗng, FE ẩn khung banner. `title` d
 - Sửa hoặc xóa banner không xóa ảnh cũ trên Cloudinary.
 
 ## 3. Dữ liệu có sẵn
-Migration `V21` thêm sẵn 3 banner trước đây viết cứng ở FE; ảnh nằm trong `public/banners` của FE.
+Migration `V21` thêm sẵn 3 banner trước đây viết cứng ở FE. Từ migration `V25`, ảnh banner và logo thương hiệu demo nằm trên Cloudinary.
 
 ## 4. Lỗi mới
 | HTTP | message |
