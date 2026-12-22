@@ -92,3 +92,5 @@ Lịch sử cập nhật API và hướng dẫn cho Frontend.
 | V4.5.0 | 2026-12-22 | [State machine đơn hàng và mã giảm giá (voucher)](V4_5_0__order_state_machine_and_vouchers.md) | Có |
 | V4.6.0 | 2026-12-22 | [Chat giữa khách hàng và shop](V4_6_0__add_customer_shop_chat.md) | Không |
 | V4.7.0 | 2026-12-22 | [Quản lý banner trang chủ](V4_7_0__add_home_banners.md) | Không |
+| V4.8.0 | 2026-12-22 | [Thương hiệu và danh mục dùng UUID](V4_8_0__use_uuid_for_brands_and_categories.md) | Có |
+| V4.9.0 | 2026-12-22 | [Ảnh đại diện người dùng](V4_9_0__add_user_avatars.md) | Không |

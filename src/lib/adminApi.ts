@@ -66,6 +66,7 @@ export interface AdminUser {
   username: string;
   email: string | null;
   fullName: string | null;
+  avatarUrl?: string | null;
   phoneNumber: string | null;
   roles: string[];
   isEnabled: boolean;
@@ -77,6 +78,7 @@ export interface StaffCustomerInfo {
   username: string;
   email: string | null;
   fullName: string | null;
+  avatarUrl?: string | null;
   phoneNumber: string | null;
   address: string | null;
   roles: string[];
@@ -99,7 +101,7 @@ export interface AdminProduct {
 }
 
 export interface Brand {
-  brandId: number;
+  brandUuid: string;
   brandName: string;
   brandDescription: string | null;
   brandImage: string | null;
@@ -111,7 +113,7 @@ export interface Brand {
 }
 
 export interface Category {
-  categoryId: number;
+  categoryUuid: string;
   categoryName: string;
   categoryDescription: string | null;
   imageUrl: string | null;
@@ -231,7 +233,7 @@ export function createBrand(
 export function updateBrand(
   token: string,
   body: {
-    brandId: number;
+    brandUuid: string;
     name: string;
     description?: string;
     imageUrl?: string | null;
@@ -246,10 +248,10 @@ export function updateBrand(
 
 export function updateBrandStatus(
   token: string,
-  brandId: number,
+  brandUuid: string,
   status: string,
 ) {
-  return requestJson<void>(`/management/brands/${brandId}/${status}`, {
+  return requestJson<void>(`/management/brands/${brandUuid}/${status}`, {
     method: "PATCH",
     token,
   });
@@ -274,7 +276,7 @@ export function createCategory(
 export function updateCategory(
   token: string,
   body: {
-    categoryId: number;
+    categoryUuid: string;
     categoryName?: string;
     categoryDescription?: string;
     imageUrl?: string | null;
@@ -289,10 +291,10 @@ export function updateCategory(
 
 export function updateCategoryStatus(
   token: string,
-  categoryId: number,
+  categoryUuid: string,
   status: string,
 ) {
-  return requestJson<void>(`/management/categories/${categoryId}/${status}`, {
+  return requestJson<void>(`/management/categories/${categoryUuid}/${status}`, {
     method: "PATCH",
     token,
   });
@@ -303,8 +305,8 @@ export function createProduct(
   body: {
     name?: string;
     description?: string;
-    categoryId?: number;
-    brandId?: number;
+    categoryUuid?: string;
+    brandUuid?: string;
     productAvatarUrl?: string;
     productStatus?: "ACTIVE" | "DRAFT" | "INACTIVE";
     variants?: Array<{
@@ -331,8 +333,8 @@ export function updateProduct(
     productUuid: string;
     name?: string;
     description?: string;
-    categoryId?: number;
-    brandId?: number;
+    categoryUuid?: string;
+    brandUuid?: string;
     productAvatarUrl?: string | null;
     /** V1.4.3: đổi tên từ 'variants' → 'existVariants' */
     existVariants?: Array<{
@@ -373,8 +375,8 @@ export interface ProductDetailResponseForManagement {
   description: string | null;
   avatarUrl: string | null;
   status: string;
-  categoryId: number | null;
-  brandId: number | null;
+  categoryUuid: string | null;
+  brandUuid: string | null;
   createdBy: string | null;
   createdAt: string | null;
   modifiedBy: string | null;
@@ -500,8 +502,8 @@ export function searchProducts(
   token: string,
   params: {
     productSearch?: string;
-    categoryId?: number | number[] | null;
-    brandId?: number | number[] | null;
+    categoryUuids?: string[];
+    brandUuids?: string[];
     status?: string | null;
     page?: number;
     size?: number;
@@ -512,8 +514,8 @@ export function searchProducts(
   return requestJson<PageResult<AdminProduct>>(
     `/management/product/search${buildQuery({
       productSearch: params.productSearch,
-      categoryIds: params.categoryId ?? undefined,
-      brandIds: params.brandId ?? undefined,
+      categoryUuids: params.categoryUuids,
+      brandUuids: params.brandUuids,
       status: params.status ?? undefined,
       page: params.page,
       size: params.size,

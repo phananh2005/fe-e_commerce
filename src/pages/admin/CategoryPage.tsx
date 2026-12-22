@@ -58,8 +58,8 @@ export function CategoryPage() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
-  const [formData, setFormData] = useState({ id: 0, name: "", description: "", imageUrl: "" });
-  const [initialFormData, setInitialFormData] = useState({ id: 0, name: "", description: "", imageUrl: "" });
+  const [formData, setFormData] = useState({ uuid: "", name: "", description: "", imageUrl: "" });
+  const [initialFormData, setInitialFormData] = useState({ uuid: "", name: "", description: "", imageUrl: "" });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [formLoading, setFormLoading] = useState(false);
 
@@ -85,7 +85,7 @@ export function CategoryPage() {
   const reload = useCallback(() => setRefreshTick((t) => t + 1), []);
 
   const handleOpenCreate = () => {
-    const defaultData = { id: 0, name: "", description: "", imageUrl: "" };
+    const defaultData = { uuid: "", name: "", description: "", imageUrl: "" };
     setFormData(defaultData);
     setInitialFormData(defaultData);
     setImageFile(null);
@@ -94,7 +94,7 @@ export function CategoryPage() {
   };
 
   const handleOpenEdit = useCallback((item: Category) => {
-    const defaultData = { id: item.categoryId, name: item.categoryName, description: item.categoryDescription || "", imageUrl: item.imageUrl || "" };
+    const defaultData = { uuid: item.categoryUuid, name: item.categoryName, description: item.categoryDescription || "", imageUrl: item.imageUrl || "" };
     setFormData(defaultData);
     setInitialFormData(defaultData);
     setImageFile(null);
@@ -124,7 +124,7 @@ export function CategoryPage() {
       }
 
       if (isEdit) {
-        await updateCategory(token, { categoryId: formData.id, categoryName: formData.name, categoryDescription: formData.description, imageUrl: finalImageUrl });
+        await updateCategory(token, { categoryUuid: formData.uuid, categoryName: formData.name, categoryDescription: formData.description, imageUrl: finalImageUrl });
         toast.show("Cập nhật danh mục thành công", "success");
       } else {
         await createCategory(token, { categoryName: formData.name, categoryDescription: formData.description, imageUrl: finalImageUrl || undefined });
@@ -143,7 +143,7 @@ export function CategoryPage() {
   const toggleStatus = useCallback(async (item: Category) => {
     if (!token) return;
     try {
-      await updateCategoryStatus(token, item.categoryId, item.isEnabled ? "inactive" : "active");
+      await updateCategoryStatus(token, item.categoryUuid, item.isEnabled ? "inactive" : "active");
       toast.show(`Đã ${item.isEnabled ? "vô hiệu hóa" : "kích hoạt"} danh mục`, "success");
       reload();
     } catch (err) {
@@ -153,7 +153,7 @@ export function CategoryPage() {
 
   const rows = useMemo(() => {
     return (categoryResult?.content ?? []).map((cat) => ({
-      id: String(cat.categoryId),
+      id: cat.categoryUuid,
       categoryName: (
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
@@ -161,7 +161,6 @@ export function CategoryPage() {
           </div>
           <div>
             <p className="font-semibold text-slate-950">{cat.categoryName}</p>
-            <p className="text-xs text-slate-500">#{cat.categoryId}</p>
           </div>
         </div>
       ),
@@ -272,7 +271,7 @@ export function CategoryPage() {
         onPageChange={setPage}
       />
 
-      <Modal className="max-w-4xl" open={isModalOpen} onClose={() => !formLoading && setIsModalOpen(false)} title={isEdit ? `Chi tiết danh mục #${formData.id}` : "Tạo danh mục"}>
+      <Modal className="max-w-4xl" open={isModalOpen} onClose={() => !formLoading && setIsModalOpen(false)} title={isEdit ? `Chi tiết danh mục ${initialFormData.name}` : "Tạo danh mục"}>
         <form onSubmit={handleSubmit} className="space-y-4">
           
           {(() => {

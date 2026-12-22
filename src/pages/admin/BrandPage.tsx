@@ -58,8 +58,8 @@ export function BrandPage() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
-  const [formData, setFormData] = useState({ id: 0, name: "", description: "", imageUrl: "" });
-  const [initialFormData, setInitialFormData] = useState({ id: 0, name: "", description: "", imageUrl: "" });
+  const [formData, setFormData] = useState({ uuid: "", name: "", description: "", imageUrl: "" });
+  const [initialFormData, setInitialFormData] = useState({ uuid: "", name: "", description: "", imageUrl: "" });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [formLoading, setFormLoading] = useState(false);
 
@@ -85,7 +85,7 @@ export function BrandPage() {
   const reload = useCallback(() => setRefreshTick((t) => t + 1), []);
 
   const handleOpenCreate = () => {
-    const defaultData = { id: 0, name: "", description: "", imageUrl: "" };
+    const defaultData = { uuid: "", name: "", description: "", imageUrl: "" };
     setFormData(defaultData);
     setInitialFormData(defaultData);
     setImageFile(null);
@@ -94,7 +94,7 @@ export function BrandPage() {
   };
 
   const handleOpenEdit = useCallback((item: Brand) => {
-    const defaultData = { id: item.brandId, name: item.brandName, description: item.brandDescription || "", imageUrl: item.brandImage || "" };
+    const defaultData = { uuid: item.brandUuid, name: item.brandName, description: item.brandDescription || "", imageUrl: item.brandImage || "" };
     setFormData(defaultData);
     setInitialFormData(defaultData);
     setImageFile(null);
@@ -124,7 +124,7 @@ export function BrandPage() {
       }
 
       if (isEdit) {
-        await updateBrand(token, { brandId: formData.id, name: formData.name, description: formData.description, imageUrl: finalImageUrl });
+        await updateBrand(token, { brandUuid: formData.uuid, name: formData.name, description: formData.description, imageUrl: finalImageUrl });
         toast.show("Cập nhật thương hiệu thành công", "success");
       } else {
         await createBrand(token, { name: formData.name, description: formData.description, imageUrl: finalImageUrl || undefined });
@@ -143,7 +143,7 @@ export function BrandPage() {
   const toggleStatus = useCallback(async (item: Brand) => {
     if (!token) return;
     try {
-      await updateBrandStatus(token, item.brandId, item.isEnabled ? "inactive" : "active");
+      await updateBrandStatus(token, item.brandUuid, item.isEnabled ? "inactive" : "active");
       toast.show(`Đã ${item.isEnabled ? "vô hiệu hóa" : "kích hoạt"} thương hiệu`, "success");
       reload();
     } catch (err) {
@@ -153,7 +153,7 @@ export function BrandPage() {
 
   const rows = useMemo(() => {
     return (brandResult?.content ?? []).map((brand) => ({
-      id: String(brand.brandId),
+      id: brand.brandUuid,
       brandName: (
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
@@ -161,7 +161,6 @@ export function BrandPage() {
           </div>
           <div>
             <p className="font-semibold text-slate-950">{brand.brandName}</p>
-            <p className="text-xs text-slate-500">#{brand.brandId}</p>
           </div>
         </div>
       ),
@@ -272,7 +271,7 @@ export function BrandPage() {
         onPageChange={setPage}
       />
 
-      <Modal className="max-w-4xl" open={isModalOpen} onClose={() => !formLoading && setIsModalOpen(false)} title={isEdit ? `Chi tiết thương hiệu #${formData.id}` : "Tạo thương hiệu"}>
+      <Modal className="max-w-4xl" open={isModalOpen} onClose={() => !formLoading && setIsModalOpen(false)} title={isEdit ? `Chi tiết thương hiệu ${initialFormData.name}` : "Tạo thương hiệu"}>
         <form onSubmit={handleSubmit} className="space-y-4">
           
           {(() => {

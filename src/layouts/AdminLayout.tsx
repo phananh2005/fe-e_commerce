@@ -18,6 +18,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { useLocation, useNavigate, NavLink, Outlet } from "react-router-dom";
+import { UserAvatar } from "../components/UserAvatar";
 import { useAuth } from "../context/AuthContext";
 import { useUnreadCount } from "../hooks/useChat";
 import { translateRole } from "../lib/i18n";
@@ -85,12 +86,6 @@ export function AdminLayout() {
   const roles = session?.user.roles || [];
   const hasCustomerRole = roles.includes("ROLE_CUSTOMER");
   const hasAdminRole = roles.some((r) => ["ROLE_SUPER_ADMIN", "ROLE_STORE_ADMIN"].includes(r));
-  const initials = username
-    .split(/\s+/)
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 
   const handleLogout = async () => {
     await signOut();
@@ -395,9 +390,7 @@ export function AdminLayout() {
                 onClick={() => setProfileOpen((value) => !value)}
                 className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm transition hover:border-emerald-200 sm:gap-3 sm:px-3 sm:py-2"
               >
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 font-semibold text-white">
-                  {initials || "AD"}
-                </div>
+                <UserAvatar src={session?.user.avatarUrl} name={username} className="h-9 w-9" />
                 <div className="hidden text-left sm:block">
                   <p className="whitespace-nowrap text-sm font-semibold text-slate-900">
                     {username}

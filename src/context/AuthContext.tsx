@@ -23,6 +23,7 @@ export interface AuthSession {
   user: {
     uuid?: string;
     username: string;
+    avatarUrl?: string | null;
     roles: string[];
   };
   tokens: AuthTokens;
@@ -88,6 +89,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         try {
           const currentUser = await getCurrentUserInfo(storedSession.tokens.accessToken);
           if (currentUser.uuid) nextSession.user.uuid = currentUser.uuid;
+          nextSession.user.avatarUrl = currentUser.avatarUrl;
         } catch {
           // ignore
         }
@@ -139,6 +141,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         nextSession.user.username = currentUser.username;
       }
       nextSession.user.uuid = currentUser.uuid;
+      nextSession.user.avatarUrl = currentUser.avatarUrl;
     } catch {
       // Keep the roles/username decoded from the JWT claims.
     }

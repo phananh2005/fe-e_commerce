@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Power, UserCog, Eye, X, RefreshCw, ReceiptText, User } from "lucide-react";
+import { Plus, Power, UserCog, Eye, X, RefreshCw, ReceiptText } from "lucide-react";
 import { CrudPageTemplate } from "../../components/CrudPageTemplate";
 import { Modal } from "../../components/Modal";
+import { UserAvatar } from "../../components/UserAvatar";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import {
@@ -185,9 +186,7 @@ export function UsersPage() {
       ),
       username: (
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
-            <User className="h-5 w-5" />
-          </div>
+          <UserAvatar src={user.avatarUrl} name={user.username} className="h-10 w-10" />
           <div>
             <p className="font-semibold text-slate-950">{user.username}</p>
             <p className="max-w-[11rem] break-all text-xs text-slate-500">#{user.uuid}</p>

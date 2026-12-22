@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Images, Pencil, Plus, Power, RefreshCw, Trash2 } from "lucide-react";
+import { BannerLinkLabel, BannerLinkPicker, parseBannerLink, type BannerCatalog } from "../../components/BannerLinkPicker";
 import { CrudPageTemplate } from "../../components/CrudPageTemplate";
 import { Modal } from "../../components/Modal";
 import { ProductImage } from "../../components/ProductImage";
@@ -16,6 +17,7 @@ import {
   type Banner,
   type PageResult,
 } from "../../lib/adminApi";
+import { getBrands, getCategories } from "../../lib/customerApi";
 import { formatDateTime } from "../../lib/format";
 import { translateError } from "../../lib/i18n";
 import { uploadImageToCloudinary } from "../../lib/uploadApi";
@@ -32,13 +34,13 @@ function nowForInput() {
   return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
-const emptyForm = () => ({ title: "", imageUrl: "", linkUrl: "", displayOrder: "0", startAt: nowForInput(), endAt: "" });
+const emptyForm = () => ({ title: "", imageUrl: "", link: parseBannerLink(null), displayOrder: "0", startAt: nowForInput(), endAt: "" });
 
 function toForm(b: Banner): ReturnType<typeof emptyForm> {
   return {
     title: b.title,
     imageUrl: b.imageUrl,
-    linkUrl: b.linkUrl ?? "",
+    link: parseBannerLink(b.linkUrl),
     displayOrder: String(b.displayOrder),
     startAt: b.startAt.slice(0, 16),
     endAt: b.endAt?.slice(0, 16) ?? "",
@@ -79,6 +81,15 @@ export function BannerPage() {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<Banner | null>(null);
 
+  const [catalog, setCatalog] = useState<BannerCatalog | null>(null);
+  useEffect(() => {
+    let active = true;
+    void Promise.all([getBrands(), getCategories()]).then(([brands, categories]) => {
+      if (active) setCatalog({ brands, categories });
+    });
+    return () => { active = false; };
+  }, []);
+
   const reload = useCallback(() => setRefreshTick((t) => t + 1), []);
   const set = (patch: Partial<ReturnType<typeof emptyForm>>) => setForm((f) => ({ ...f, ...patch }));
 
@@ -115,9 +126,13 @@ export function BannerPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!token) return;
-    const linkUrl = normalizeLink(form.linkUrl);
+    const linkUrl = normalizeLink(form.link.url);
     if (!preview) {
       toast.show("Vui lòng chọn ảnh banner.", "error");
+      return;
+    }
+    if (form.link.type !== "none" && !linkUrl) {
+      toast.show("Vui lòng chọn nơi banner sẽ mở, hoặc chọn “Không liên kết”.", "error");
       return;
     }
     if (linkUrl && !/^(\/(?![/\\])\S*|https?:\/\/\S+)$/.test(linkUrl)) {
@@ -199,8 +214,8 @@ export function BannerPage() {
         <div className="flex items-center gap-3">
           <ProductImage key={b.imageUrl} src={b.imageUrl} alt="" className={`w-36 shrink-0 rounded-lg ${BANNER_RATIO}`} />
           <div className="min-w-0">
-            <p className="font-semibold text-slate-950">{b.title}</p>
-            <p className="max-w-56 truncate text-xs text-slate-500">{b.linkUrl ?? "Không có liên kết"}</p>
+            <p className="max-w-56 whitespace-normal font-semibold text-slate-950">{b.title}</p>
+            <p className="max-w-56 truncate text-xs text-slate-500"><BannerLinkLabel url={b.linkUrl} catalog={catalog} /></p>
           </div>
         </div>
       ),
@@ -219,7 +234,7 @@ export function BannerPage() {
         </div>
       ),
     };
-  }), [result, openForm, toggleStatus]);
+  }), [result, catalog, openForm, toggleStatus]);
 
   return (
     <>
@@ -290,8 +305,8 @@ export function BannerPage() {
             <p id="banner-title-hint" className="mt-1 text-xs text-slate-500">Dùng để quản lý và mô tả ảnh, không hiện chữ đè lên ảnh.</p>
           </div>
           <div>
-            <label htmlFor="banner-link" className={LABEL}>Liên kết khi bấm vào</label>
-            <input id="banner-link" maxLength={500} placeholder="/products/... hoặc https://..." value={form.linkUrl} onChange={(e) => set({ linkUrl: e.target.value })} className={FIELD} />
+            <label htmlFor="banner-link-type" className={LABEL}>Khi bấm vào banner sẽ mở</label>
+            <BannerLinkPicker value={form.link} onChange={(link) => set({ link })} catalog={catalog} />
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
             <div>

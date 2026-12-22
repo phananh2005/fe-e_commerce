@@ -12,6 +12,7 @@ import {
   User as UserIcon,
   UserPlus,
 } from "lucide-react";
+import { UserAvatar } from "./UserAvatar";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { useDebounce } from "../hooks/useDebounce";
@@ -87,7 +88,11 @@ function AccountMenu() {
         aria-label="Tài khoản"
         className="flex items-center gap-2 rounded-lg p-2 transition hover:bg-white/10"
       >
-        <UserIcon className="h-6 w-6" />
+        {isAuthed && session ? (
+          <UserAvatar src={session.user.avatarUrl} name={session.user.username} className="h-7 w-7 bg-white text-xs" />
+        ) : (
+          <UserIcon className="h-6 w-6" />
+        )}
         <span className="hidden max-w-[10rem] truncate text-sm font-medium lg:inline">
           {isAuthed ? session?.user.username : "Tài khoản"}
         </span>

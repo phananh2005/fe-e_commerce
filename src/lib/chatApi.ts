@@ -36,6 +36,7 @@ export interface ConversationSummary {
   customerUuid: string;
   username: string;
   fullName: string;
+  avatarUrl: string | null;
   lastMessage: string;
   lastSender: ChatSender;
   lastMessageAt: string;

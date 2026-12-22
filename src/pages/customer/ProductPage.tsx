@@ -286,7 +286,7 @@ export default function ProductPage() {
         <ChevronRight className="mx-2 h-4 w-4 shrink-0" />
         {product.categoryName && (
           <>
-            <Link to={`/?categoryId=${product.categoryId}`} className="shrink-0 hover:text-[var(--color-primary)]">
+            <Link to={`/?categoryUuid=${product.categoryUuid}`} className="shrink-0 hover:text-[var(--color-primary)]">
               {product.categoryName}
             </Link>
             <ChevronRight className="mx-2 h-4 w-4 shrink-0" />

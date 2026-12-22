@@ -199,8 +199,8 @@ export function ProductsPage() {
   const toast = useToast();
   const [productSearch, setProductSearch] = useState("");
   const debouncedProductSearch = useDebounce(productSearch, 500);
-  const [categoryIdFilter, setCategoryIdFilter] = useState<number[]>([]);
-  const [brandIdFilter, setBrandIdFilter] = useState<number[]>([]);
+  const [categoryFilter, setCategoryFilter] = useState<string[]>([]);
+  const [brandFilter, setBrandFilter] = useState<string[]>([]);
   const [statusFilter, setStatusFilter] = useState<ProductStatus | "">("");
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
@@ -234,8 +234,8 @@ export function ProductsPage() {
 
   const handleResetFilters = useCallback(() => {
     setProductSearch("");
-    setCategoryIdFilter([]);
-    setBrandIdFilter([]);
+    setCategoryFilter([]);
+    setBrandFilter([]);
     setStatusFilter("");
     setPage(0);
     setSortBy("createdAt");
@@ -251,8 +251,8 @@ export function ProductsPage() {
       try {
         const data = await searchProducts(token, {
           productSearch: debouncedProductSearch.trim() || undefined,
-          categoryId: categoryIdFilter.length === 0 ? undefined : categoryIdFilter,
-          brandId: brandIdFilter.length === 0 ? undefined : brandIdFilter,
+          categoryUuids: categoryFilter.length === 0 ? undefined : categoryFilter,
+          brandUuids: brandFilter.length === 0 ? undefined : brandFilter,
           status: statusFilter === "" ? undefined : statusFilter,
           page,
           size,
@@ -268,7 +268,7 @@ export function ProductsPage() {
     };
     void load();
     return () => { active = false; };
-  }, [token, debouncedProductSearch, categoryIdFilter, brandIdFilter, statusFilter, page, size, sortBy, sortType, refreshTick]);
+  }, [token, debouncedProductSearch, categoryFilter, brandFilter, statusFilter, page, size, sortBy, sortType, refreshTick]);
 
   const reload = useCallback(() => setRefreshTick((t) => t + 1), []);
 
@@ -372,17 +372,17 @@ export function ProductsPage() {
               />
               
               <SearchableMultiSelect
-                value={categoryIdFilter}
-                onChange={(val) => { setPage(0); setCategoryIdFilter(val as number[]); }}
-                options={categories.map((c) => ({ value: c.categoryId, label: c.categoryName }))}
+                value={categoryFilter}
+                onChange={(val) => { setPage(0); setCategoryFilter(val as string[]); }}
+                options={categories.map((c) => ({ value: c.categoryUuid, label: c.categoryName }))}
                 placeholder="Tất cả danh mục"
                 className="w-full lg:w-56"
               />
               
               <SearchableMultiSelect
-                value={brandIdFilter}
-                onChange={(val) => { setPage(0); setBrandIdFilter(val as number[]); }}
-                options={brands.map((b) => ({ value: b.brandId, label: b.brandName }))}
+                value={brandFilter}
+                onChange={(val) => { setPage(0); setBrandFilter(val as string[]); }}
+                options={brands.map((b) => ({ value: b.brandUuid, label: b.brandName }))}
                 placeholder="Tất cả thương hiệu"
                 className="w-full lg:w-56"
               />

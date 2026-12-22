@@ -41,6 +41,7 @@ export interface CurrentUserInfo {
   username: string;
   email: string | null;
   fullName: string | null;
+  avatarUrl?: string | null;
   phoneNumber: string | null;
   address: string | null;
   roles: string[];

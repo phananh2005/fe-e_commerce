@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useBlocker, useLocation } from "react-router-dom";
+import { UserAvatar } from "../../components/UserAvatar";
 import { useAuth } from "../../context/AuthContext";
 import { ToastProvider, useToast } from "../../context/ToastContext";
 import {
@@ -294,7 +295,10 @@ function AccountContent() {
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
       {!isAdminPage && (
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-slate-900">Tài khoản</h1>
+          <div className="flex items-center gap-3">
+            <UserAvatar src={profile?.avatarUrl} name={profile?.username} className="h-12 w-12 text-lg" />
+            <h1 className="text-2xl font-bold text-slate-900">Tài khoản</h1>
+          </div>
           <button
             onClick={handleLogout}
             className="btn-secondary px-4 py-2 text-sm"

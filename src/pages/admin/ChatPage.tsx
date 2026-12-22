@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { ChatThread } from "../../components/chat/ChatThread";
+import { UserAvatar } from "../../components/UserAvatar";
 import { useDebounce } from "../../hooks/useDebounce";
 import type { PageResult } from "../../lib/adminApi";
 import { searchConversations, staffThreadApi, subscribeToChat, type ConversationSummary } from "../../lib/chatApi";
@@ -81,22 +82,25 @@ export function ChatPage() {
                 type="button"
                 onClick={() => select(c)}
                 aria-current={c.conversationUuid === selectedUuid}
-                className={`w-full border-b border-slate-100 px-4 py-3 text-left transition ${
+                className={`flex w-full items-center gap-3 border-b border-slate-100 px-4 py-3 text-left transition ${
                   c.conversationUuid === selectedUuid ? "bg-[var(--color-primary)]/10" : "hover:bg-slate-50"
                 }`}
               >
-                <span className="flex items-center justify-between gap-2">
-                  <span className="truncate text-sm font-semibold text-slate-900">{c.fullName}</span>
-                  {c.unreadCount > 0 && (
-                    <span aria-label={`${c.unreadCount} tin chưa đọc`} className="shrink-0 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">
-                      {c.unreadCount > 99 ? "99+" : c.unreadCount}
-                    </span>
-                  )}
+                <UserAvatar src={c.avatarUrl} name={c.fullName} className="h-10 w-10" />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="truncate text-sm font-semibold text-slate-900">{c.fullName}</span>
+                    {c.unreadCount > 0 && (
+                      <span aria-label={`${c.unreadCount} tin chưa đọc`} className="shrink-0 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">
+                        {c.unreadCount > 99 ? "99+" : c.unreadCount}
+                      </span>
+                    )}
+                  </span>
+                  <span className={`mt-0.5 block truncate text-sm ${c.unreadCount > 0 ? "font-semibold text-slate-800" : "text-slate-500"}`}>
+                    {c.lastSender === "STAFF" ? "Shop: " : ""}{c.lastMessage}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-slate-500">{formatDateTime(c.lastMessageAt)}</span>
                 </span>
-                <span className={`mt-0.5 block truncate text-sm ${c.unreadCount > 0 ? "font-semibold text-slate-800" : "text-slate-500"}`}>
-                  {c.lastSender === "STAFF" ? "Shop: " : ""}{c.lastMessage}
-                </span>
-                <span className="mt-0.5 block text-xs text-slate-500">{formatDateTime(c.lastMessageAt)}</span>
               </button>
             </li>
           ))}
@@ -124,6 +128,7 @@ export function ChatPage() {
               <button type="button" onClick={() => select(null)} aria-label="Quay lại danh sách" className="rounded-full p-2 hover:bg-slate-100 md:hidden">
                 <ArrowLeft className="h-5 w-5" />
               </button>
+              {current && <UserAvatar src={current.avatarUrl} name={current.fullName} className="h-10 w-10" />}
               <div className="min-w-0">
                 <h2 className="truncate font-semibold text-slate-900">{current?.fullName ?? "Khách hàng"}</h2>
                 {current && <p className="truncate text-xs text-slate-500">@{current.username}</p>}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { User as UserIcon, Power, RefreshCw } from "lucide-react";
+import { Power, RefreshCw } from "lucide-react";
+import { UserAvatar } from "../../components/UserAvatar";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import { Modal } from "../../components/Modal";
@@ -111,9 +112,7 @@ export function UserDetailModal({ userUuid, onClose, onRefreshList }: { userUuid
       {user && (
         <div className="space-y-6">
           <div className="flex items-center gap-4 border-b border-slate-200 bg-slate-50/50 p-6 -mx-6 -mt-6 mb-6">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
-              <UserIcon className="h-8 w-8" />
-            </div>
+            <UserAvatar src={user.avatarUrl} name={user.username} className="h-16 w-16 text-2xl" />
             <div>
               <h2 className="text-lg font-bold text-slate-900">{user.fullName || user.username}</h2>
               <p className="text-sm text-slate-500">@{user.username}</p>

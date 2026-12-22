@@ -5,6 +5,7 @@ const STORAGE_KEY = "fe-ecommerce-auth";
 export interface StoredUser {
   uuid?: string;
   username: string;
+  avatarUrl?: string | null;
   roles: string[];
 }
 

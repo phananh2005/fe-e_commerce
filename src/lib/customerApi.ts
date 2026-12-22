@@ -10,13 +10,13 @@ async function safeJson<T>(path: string): Promise<T | null> {
 }
 
 export interface CategoryItem {
-  categoryId: number;
+  categoryUuid: string;
   categoryName: string;
   imageUrl?: string;
 }
 
 export interface BrandItem {
-  brandId: number;
+  brandUuid: string;
   brandName: string;
   brandImage?: string;
 }
@@ -53,10 +53,20 @@ export async function getBanners(): Promise<HomeBanner[]> {
   return (await safeJson<HomeBanner[]>("/banners")) ?? [];
 }
 
+export interface BrandCategory {
+  brandUuid: string;
+  categoryUuid: string;
+}
+
+/** Which brands sell in which categories; null when unknown. */
+export function getBrandCategories(): Promise<BrandCategory[] | null> {
+  return safeJson<BrandCategory[]>("/search/brand-categories");
+}
+
 export interface SearchProductsParams {
   keyword?: string;
-  categoryId?: number | string;
-  brandId?: number | string;
+  categoryUuid?: string;
+  brandUuid?: string;
   minRating?: number | string;
   page?: number;
   size?: number;
@@ -76,8 +86,8 @@ export async function searchProductsPage(
 ): Promise<{ content: ProductShort[]; totalElements: number; totalPages: number }> {
   const search = new URLSearchParams();
   if (params.keyword) search.set("keyword", params.keyword);
-  if (params.categoryId) search.set("categoryId", String(params.categoryId));
-  if (params.brandId) search.set("brandId", String(params.brandId));
+  if (params.categoryUuid) search.set("categoryUuid", params.categoryUuid);
+  if (params.brandUuid) search.set("brandUuid", params.brandUuid);
   if (params.minRating) search.set("minRating", String(params.minRating));
   search.set("page", String(params.page ?? 0));
   search.set("size", String(params.size ?? 20));
@@ -125,9 +135,9 @@ export interface ProductDetail {
   productName: string;
   productDescription?: string;
   avatarUrl?: string;
-  brandId?: number;
+  brandUuid?: string;
   brandName?: string;
-  categoryId?: number;
+  categoryUuid?: string;
   categoryName?: string;
   minPrice?: number;
   maxPrice?: number;
@@ -157,6 +167,7 @@ export interface ProductReview {
   rating: number;
   comment?: string | null;
   reviewerName: string;
+  reviewerAvatarUrl?: string | null;
   createdAt: string;
   modifiedAt?: string;
 }
@@ -458,6 +469,7 @@ export interface UserProfile {
   username: string;
   email: string | null;
   fullName: string | null;
+  avatarUrl?: string | null;
   phoneNumber: string | null;
   address: string | null;
   roles: string[];

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { MessageSquareText, Pencil } from "lucide-react";
+import { UserAvatar } from "./UserAvatar";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import * as customerApi from "../lib/customerApi";
@@ -27,9 +28,7 @@ function ReviewItem({ review }: { review: ProductReview }) {
   return (
     <li className="border-b border-slate-100 py-4 last:border-0">
       <div className="flex items-center gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-sm font-bold uppercase text-[var(--color-primary)]">
-          {review.reviewerName?.charAt(0) || "?"}
-        </span>
+        <UserAvatar src={review.reviewerAvatarUrl} name={review.reviewerName} className="h-9 w-9" />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-slate-800">{review.reviewerName}</p>
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">

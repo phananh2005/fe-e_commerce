@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ChevronDown, PackageSearch, SlidersHorizontal, X } from "lucide-react";
+import { PackageSearch, Star, X } from "lucide-react";
 import PromotionCarousel from "../../components/PromotionCarousel";
-import QuickCategories from "../../components/QuickCategories";
+import { FilterCards } from "../../components/FilterCards";
 import ProductFeed from "../../components/ProductFeed";
 import * as customerApi from "../../lib/customerApi";
-import type { BrandItem, CategoryItem } from "../../lib/customerApi";
+import type { BrandCategory, BrandItem, CategoryItem } from "../../lib/customerApi";
 import { toCardProduct, type CardProduct } from "../../lib/product";
 
 const PAGE_SIZE = 20;
@@ -22,9 +22,6 @@ type SortKey = keyof typeof SORT_OPTIONS;
 
 const MIN_RATING_OPTIONS = [4, 3, 2, 1];
 
-const selectClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[var(--color-primary)] focus:ring-4 focus:ring-[var(--color-primary)]/10";
-
 function FilterChip({ label, onRemove, tone }: { label: string; onRemove: () => void; tone: string }) {
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ${tone}`}>
@@ -36,11 +33,36 @@ function FilterChip({ label, onRemove, tone }: { label: string; onRemove: () => 
   );
 }
 
+function PillGroup({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={label}>
+      <p className="mb-2 text-sm font-semibold text-slate-700">{label}</p>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </div>
+  );
+}
+
+function Pill({ active, label, onClick, children }: { active: boolean; label?: string; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      aria-label={label}
+      onClick={onClick}
+      className={`inline-flex items-center gap-1 rounded-xl border bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:border-[var(--color-primary)]/50 ${
+        active ? "border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]/20" : "border-slate-200/80"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
 export function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const keyword = searchParams.get("keyword") ?? "";
-  const categoryId = searchParams.get("categoryId") ?? "";
-  const brandId = searchParams.get("brandId") ?? "";
+  const categoryUuid = searchParams.get("categoryUuid") ?? "";
+  const brandUuid = searchParams.get("brandUuid") ?? "";
   const minRatingParam = searchParams.get("minRating") ?? "";
   const minRating = MIN_RATING_OPTIONS.includes(Number(minRatingParam)) ? minRatingParam : "";
   const sortParam = searchParams.get("sort") ?? "";
@@ -51,22 +73,23 @@ export function HomePage() {
 
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [brands, setBrands] = useState<BrandItem[]>([]);
+  const [brandCategories, setBrandCategories] = useState<BrandCategory[] | null>(null);
   const [products, setProducts] = useState<CardProduct[]>([]);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [showFilters, setShowFilters] = useState(false);
 
-  const isFiltering = !!(keyword || categoryId || brandId || minRating);
+  const isFiltering = !!(keyword || categoryUuid || brandUuid || minRating);
   const hasMore = page < totalPages - 1;
 
   useEffect(() => {
     let mounted = true;
-    void Promise.all([customerApi.getCategories(), customerApi.getBrands()]).then(([cats, brs]) => {
+    void Promise.all([customerApi.getCategories(), customerApi.getBrands(), customerApi.getBrandCategories()]).then(([cats, brs, pairs]) => {
       if (!mounted) return;
       setCategories(cats);
       setBrands(brs);
+      setBrandCategories(pairs);
     });
     return () => {
       mounted = false;
@@ -83,8 +106,8 @@ export function HomePage() {
       const { sortBy, sortType } = SORT_OPTIONS[sort];
       const result = await customerApi.searchProductsPage({
         keyword: keyword || undefined,
-        categoryId: categoryId || undefined,
-        brandId: brandId || undefined,
+        categoryUuid: categoryUuid || undefined,
+        brandUuid: brandUuid || undefined,
         minRating: minRating || undefined,
         page: pageNumber,
         size: PAGE_SIZE,
@@ -100,7 +123,7 @@ export function HomePage() {
       setPage(pageNumber);
       setLoading(false);
     },
-    [keyword, categoryId, brandId, minRating, sort],
+    [keyword, categoryUuid, brandUuid, minRating, sort],
   );
 
   useEffect(() => {
@@ -136,20 +159,36 @@ export function HomePage() {
     setSearchParams(params, { replace: true });
   };
 
-  const selectedCategoryName = categories.find((c) => String(c.categoryId) === categoryId)?.categoryName;
-  const selectedBrandName = brands.find((b) => String(b.brandId) === brandId)?.brandName;
+  const selectedCategoryName = categories.find((c) => c.categoryUuid === categoryUuid)?.categoryName;
+  const selectedBrandName = brands.find((b) => b.brandUuid === brandUuid)?.brandName;
+  // Each row only offers what has products with the other row's choice. The active card always stays, to be unselected.
+  const sellsTogether = (brand: string, category: string) =>
+    !brandCategories || brandCategories.some((p) => p.brandUuid === brand && p.categoryUuid === category);
+  const visibleCategories = categories.filter(
+    (c) => !brandUuid || c.categoryUuid === categoryUuid || sellsTogether(brandUuid, c.categoryUuid),
+  );
+  const visibleBrands = brands.filter(
+    (b) => !categoryUuid || b.brandUuid === brandUuid || sellsTogether(b.brandUuid, categoryUuid),
+  );
   const initialLoading = loading && products.length === 0;
 
   return (
     <div className="pb-8">
       {!isFiltering && <PromotionCarousel />}
-      <QuickCategories
-        categories={categories}
-        activeId={categoryId}
-        onSelect={(id) => updateFilter("categoryId", id)}
+      <FilterCards
+        label="Danh mục"
+        cards={visibleCategories.map((c) => ({ uuid: c.categoryUuid, name: c.categoryName, image: c.imageUrl }))}
+        activeUuid={categoryUuid}
+        onSelect={(uuid) => updateFilter("categoryUuid", uuid)}
+      />
+      <FilterCards
+        label="Thương hiệu"
+        cards={visibleBrands.map((b) => ({ uuid: b.brandUuid, name: b.brandName, image: b.brandImage }))}
+        activeUuid={brandUuid}
+        onSelect={(uuid) => updateFilter("brandUuid", uuid)}
       />
 
-      <section className="mx-auto max-w-6xl px-4 pt-2 sm:px-6">
+      <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <h2 className="text-lg font-bold text-slate-900">
@@ -161,37 +200,28 @@ export function HomePage() {
               </span>
             )}
           </div>
+        </div>
 
-          <div className="flex items-center gap-2">
-            <label className="sr-only" htmlFor="sort-select">Sắp xếp</label>
-            <select
-              id="sort-select"
-              value={sort}
-              onChange={(e) => updateFilter("sort", e.target.value === defaultSort ? "" : e.target.value)}
-              className="rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 outline-none focus:border-[var(--color-primary)]"
-            >
-              {Object.entries(SORT_OPTIONS)
-                .filter(([key]) => key !== "relevance" || keyword)
-                .map(([key, o]) => (
-                  <option key={key} value={key}>{o.label}</option>
-                ))}
-            </select>
-            <button
-              type="button"
-              onClick={() => setShowFilters((v) => !v)}
-              aria-expanded={showFilters}
-              aria-controls="filter-panel"
-              className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2 text-sm font-medium transition ${
-                showFilters
-                  ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-[var(--color-primary)]/50"
-              }`}
-            >
-              <SlidersHorizontal className="h-4 w-4" />
-              Bộ lọc
-              <ChevronDown className={`h-3.5 w-3.5 transition ${showFilters ? "rotate-180" : ""}`} />
-            </button>
-          </div>
+        <div className="mt-3 flex flex-wrap gap-x-8 gap-y-3">
+          <PillGroup label="Sắp xếp">
+            {(Object.keys(SORT_OPTIONS) as SortKey[])
+              .filter((key) => key !== "relevance" || keyword)
+              .map((key) => (
+                <Pill key={key} active={sort === key} onClick={() => updateFilter("sort", key === defaultSort ? "" : key)}>
+                  {SORT_OPTIONS[key].label}
+                </Pill>
+              ))}
+          </PillGroup>
+          <PillGroup label="Đánh giá">
+            {MIN_RATING_OPTIONS.map((r) => {
+              const active = minRating === String(r);
+              return (
+                <Pill key={r} active={active} label={`Từ ${r} sao trở lên`} onClick={() => updateFilter("minRating", active ? "" : String(r))}>
+                  {r} <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> trở lên
+                </Pill>
+              );
+            })}
+          </PillGroup>
         </div>
 
         {isFiltering && (
@@ -206,14 +236,14 @@ export function HomePage() {
             {selectedCategoryName && (
               <FilterChip
                 label={`Danh mục: ${selectedCategoryName}`}
-                onRemove={() => updateFilter("categoryId", "")}
+                onRemove={() => updateFilter("categoryUuid", "")}
                 tone="bg-emerald-50 text-emerald-700"
               />
             )}
             {selectedBrandName && (
               <FilterChip
                 label={`Thương hiệu: ${selectedBrandName}`}
-                onRemove={() => updateFilter("brandId", "")}
+                onRemove={() => updateFilter("brandUuid", "")}
                 tone="bg-amber-50 text-amber-700"
               />
             )}
@@ -231,38 +261,6 @@ export function HomePage() {
             >
               Xóa tất cả
             </button>
-          </div>
-        )}
-
-        {showFilters && (
-          <div id="filter-panel" className="mt-4 grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-3">
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold text-slate-700">Danh mục</span>
-              <select value={categoryId} onChange={(e) => updateFilter("categoryId", e.target.value)} className={selectClass}>
-                <option value="">Tất cả danh mục</option>
-                {categories.map((c) => (
-                  <option key={c.categoryId} value={c.categoryId}>{c.categoryName}</option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold text-slate-700">Thương hiệu</span>
-              <select value={brandId} onChange={(e) => updateFilter("brandId", e.target.value)} className={selectClass}>
-                <option value="">Tất cả thương hiệu</option>
-                {brands.map((b) => (
-                  <option key={b.brandId} value={b.brandId}>{b.brandName}</option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold text-slate-700">Đánh giá</span>
-              <select value={minRating} onChange={(e) => updateFilter("minRating", e.target.value)} className={selectClass}>
-                <option value="">Tất cả đánh giá</option>
-                {MIN_RATING_OPTIONS.map((r) => (
-                  <option key={r} value={r}>Từ {r} sao trở lên</option>
-                ))}
-              </select>
-            </label>
           </div>
         )}
       </section>

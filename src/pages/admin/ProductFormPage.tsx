@@ -443,8 +443,8 @@ export function ProductFormPage() {
   // Product fields
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [categoryId, setCategoryId] = useState(0);
-  const [brandId, setBrandId] = useState(0);
+  const [categoryUuid, setCategoryUuid] = useState("");
+  const [brandUuid, setBrandUuid] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [initialAvatarUrl, setInitialAvatarUrl] = useState("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -490,8 +490,8 @@ export function ProductFormPage() {
         setAvatarUrl(p.avatarUrl ?? "");
         setInitialAvatarUrl(p.avatarUrl ?? "");
         setStatus(p.status as ProductStatus);
-        if (p.categoryId) setCategoryId(p.categoryId);
-        if (p.brandId) setBrandId(p.brandId);
+        if (p.categoryUuid) setCategoryUuid(p.categoryUuid);
+        if (p.brandUuid) setBrandUuid(p.brandUuid);
         setCreatedAt(p.createdAt);
         setCreatedBy(p.createdBy);
         setModifiedAt(p.modifiedAt);
@@ -643,8 +643,8 @@ export function ProductFormPage() {
           productUuid: productDbUuid,
           name,
           description,
-          categoryId: categoryId || undefined,
-          brandId: brandId || undefined,
+          categoryUuid: categoryUuid || undefined,
+          brandUuid: brandUuid || undefined,
           productAvatarUrl: finalProductAvatarUrl !== null ? finalProductAvatarUrl : null,
           // V1.4.3: variants → existVariants
           existVariants: existingVariants.length ? existingVariants : undefined,
@@ -676,8 +676,8 @@ export function ProductFormPage() {
         await createProduct(token, {
           name,
           description,
-          categoryId: categoryId || undefined,
-          brandId: brandId || undefined,
+          categoryUuid: categoryUuid || undefined,
+          brandUuid: brandUuid || undefined,
           productAvatarUrl: finalProductAvatarUrl || undefined,
           productStatus: createSubmitStatusRef.current,
           variants: variantPayload.length ? variantPayload : undefined,
@@ -769,26 +769,26 @@ export function ProductFormPage() {
                   <div>
                     <FieldLabel>Danh mục</FieldLabel>
                     <select
-                      value={categoryId}
-                      onChange={(e) => setCategoryId(Number(e.target.value))}
+                      value={categoryUuid}
+                      onChange={(e) => setCategoryUuid(e.target.value)}
                       className={inputCls}
                     >
-                      <option value={0}>-- Chọn danh mục --</option>
+                      <option value="">-- Chọn danh mục --</option>
                       {categories.map((c) => (
-                        <option key={c.categoryId} value={c.categoryId}>{c.categoryName}</option>
+                        <option key={c.categoryUuid} value={c.categoryUuid}>{c.categoryName}</option>
                       ))}
                     </select>
                   </div>
                   <div>
                     <FieldLabel>Thương hiệu</FieldLabel>
                     <select
-                      value={brandId}
-                      onChange={(e) => setBrandId(Number(e.target.value))}
+                      value={brandUuid}
+                      onChange={(e) => setBrandUuid(e.target.value)}
                       className={inputCls}
                     >
-                      <option value={0}>-- Chọn thương hiệu --</option>
+                      <option value="">-- Chọn thương hiệu --</option>
                       {brands.map((b) => (
-                        <option key={b.brandId} value={b.brandId}>{b.brandName}</option>
+                        <option key={b.brandUuid} value={b.brandUuid}>{b.brandName}</option>
                       ))}
                     </select>
                   </div>
