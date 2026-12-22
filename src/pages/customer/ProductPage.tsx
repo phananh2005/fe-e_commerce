@@ -139,6 +139,8 @@ export default function ProductPage() {
   const stock = selectedVariant?.stockQuantity ?? 0;
   const price = selectedVariant?.variantPrice ?? product?.minPrice ?? 0;
 
+  const hasAttributes = !!selectedVariant?.attributes?.length;
+
   const requireAuth = () => {
     if (status !== "authenticated" || !session?.tokens?.accessToken) {
       navigate("/login", { state: { from: `/products/${id}` } });
@@ -331,30 +333,6 @@ export default function ProductPage() {
             </div>
           )}
 
-          {/* Selected variant attributes table */}
-          {selectedVariant?.attributes && selectedVariant.attributes.length > 0 && (
-            <div className="mt-6">
-              <div className="text-sm font-semibold text-slate-700 mb-2">
-                Thuộc tính chi tiết
-              </div>
-              <div className="overflow-hidden rounded-xl border border-slate-200">
-                <table className="w-full text-left text-sm text-slate-600">
-                  <tbody className="divide-y divide-slate-200">
-                    {selectedVariant.attributes.map((attr, idx) => (
-                      <tr key={idx} className="even:bg-slate-50">
-                        <td className="px-4 py-2 font-medium text-slate-700 w-1/3 border-r border-slate-200">
-                          {attr.attributeName}
-                        </td>
-                        <td className="px-4 py-2">
-                          {attr.attributeValue}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Right: Info & actions */}
@@ -494,50 +472,74 @@ export default function ProductPage() {
             )}
           </div>
 
-          {/* Tabs for description / reviews */}
-          <div ref={tabsRef} className="mt-8 scroll-mt-24">
-            <div role="tablist" aria-label="Thông tin sản phẩm" className="flex border-b border-slate-200">
-              {([
-                ["description", "Mô tả sản phẩm"],
-                ["reviews", `Đánh giá (${reviewCount.toLocaleString("vi-VN")})`],
-              ] as const).map(([key, label]) => {
-                const selected = activeTab === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    role="tab"
-                    id={`tab-${key}`}
-                    aria-selected={selected}
-                    aria-controls={`panel-${key}`}
-                    onClick={() => setActiveTab(key)}
-                    className={`border-b-2 px-4 py-3 text-sm transition ${
-                      selected
-                        ? "border-[var(--color-primary)] font-semibold text-[var(--color-primary)]"
-                        : "border-transparent font-medium text-slate-500 hover:text-slate-700"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
+        </div>
+      </div>
+
+      {/* Below both columns: long descriptions would leave the gallery column empty. */}
+      <div className={`mt-10 grid grid-cols-1 gap-8 ${hasAttributes ? "lg:grid-cols-3" : ""}`}>
+        {hasAttributes && (
+          <aside aria-labelledby="attributes-title" className="self-start lg:sticky lg:top-24 lg:order-last">
+            <h2 id="attributes-title" className="mb-2 text-sm font-semibold text-slate-700">Thuộc tính chi tiết</h2>
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <table className="w-full text-left text-sm text-slate-600">
+                <tbody className="divide-y divide-slate-200">
+                  {selectedVariant?.attributes?.map((attr, idx) => (
+                    <tr key={idx} className="even:bg-slate-50">
+                      <td className="px-4 py-2 font-medium text-slate-700 w-1/3 border-r border-slate-200">
+                        {attr.attributeName}
+                      </td>
+                      <td className="px-4 py-2">
+                        {attr.attributeValue}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} className="pt-4">
-              {activeTab === "description" ? (
-                product.productDescription ? (
-                  <ProductDescription text={product.productDescription} />
-                ) : (
-                  <p className="text-sm text-slate-500 italic">Sản phẩm chưa có mô tả.</p>
-                )
+          </aside>
+        )}
+        <div ref={tabsRef} className={`min-w-0 scroll-mt-24 ${hasAttributes ? "lg:col-span-2" : ""}`}>
+          <div role="tablist" aria-label="Thông tin sản phẩm" className="flex border-b border-slate-200">
+            {([
+              ["description", "Mô tả sản phẩm"],
+              ["reviews", `Đánh giá (${reviewCount.toLocaleString("vi-VN")})`],
+            ] as const).map(([key, label]) => {
+              const selected = activeTab === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  id={`tab-${key}`}
+                  aria-selected={selected}
+                  aria-controls={`panel-${key}`}
+                  onClick={() => setActiveTab(key)}
+                  className={`border-b-2 px-4 py-3 text-sm transition ${
+                    selected
+                      ? "border-[var(--color-primary)] font-semibold text-[var(--color-primary)]"
+                      : "border-transparent font-medium text-slate-500 hover:text-slate-700"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} className="pt-4">
+            {activeTab === "description" ? (
+              product.productDescription ? (
+                <ProductDescription text={product.productDescription} />
               ) : (
-                <ProductReviews
-                  productUuid={product.productUuid}
-                  averageRating={averageRating}
-                  reviewCount={reviewCount}
-                  onChanged={refreshRating}
-                />
-              )}
-            </div>
+                <p className="text-sm text-slate-500 italic">Sản phẩm chưa có mô tả.</p>
+              )
+            ) : (
+              <ProductReviews
+                productUuid={product.productUuid}
+                averageRating={averageRating}
+                reviewCount={reviewCount}
+                onChanged={refreshRating}
+              />
+            )}
           </div>
         </div>
       </div>
