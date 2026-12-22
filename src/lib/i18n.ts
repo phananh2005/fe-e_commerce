@@ -29,6 +29,14 @@ export const ERROR_MAPPINGS: Record<string, string> = {
   "Review not found": "Bạn chưa đánh giá sản phẩm này.",
   "You have already reviewed this product": "Bạn đã đánh giá sản phẩm này rồi.",
   "You can only review products from your delivered orders": "Chỉ khách đã nhận hàng mới được đánh giá sản phẩm.",
+  "Order status cannot be changed this way": "Không thể chuyển đơn hàng sang trạng thái này. Vui lòng tải lại trang.",
+  "Voucher not found": "Mã giảm giá không tồn tại.",
+  "Voucher code already exists": "Mã giảm giá đã tồn tại.",
+  "Voucher is not active": "Mã giảm giá chưa có hiệu lực hoặc đã hết hạn.",
+  "Voucher has been used up": "Mã giảm giá đã hết lượt sử dụng.",
+  "You have used this voucher the maximum number of times": "Bạn đã dùng hết lượt của mã giảm giá này.",
+  "Order does not reach the minimum value for this voucher": "Đơn hàng chưa đạt giá trị tối thiểu của mã giảm giá.",
+  "Invalid request": "Dữ liệu không hợp lệ.",
   "Concurrent update error": "Dữ liệu vừa được cập nhật ở nơi khác, vui lòng tải lại trang.",
 };
 

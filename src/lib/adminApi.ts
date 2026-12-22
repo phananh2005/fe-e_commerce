@@ -616,6 +616,10 @@ export interface AdminOrderDetailResponse {
   shippingFee: number;
   status: string;
   totalPrice: number;
+  /** Items + shipping - discount; totalPrice is the items only. */
+  payableAmount: number;
+  discountAmount: number;
+  voucherCode: string | null;
   cancellationReason: string;
   items: StaffOrderItem[];
 }
@@ -694,4 +698,62 @@ export interface RoleOption {
 
 export function getRoleOptions(token: string) {
   return requestJson<RoleOption[]>("/management/users/roles", { token });
+}
+
+export type VoucherType = "PERCENT" | "FIXED";
+
+export interface VoucherBody {
+  description?: string;
+  type: VoucherType;
+  value: number;
+  maxDiscount: number | null;
+  minOrderValue: number;
+  usageLimit: number;
+  perUserLimit: number;
+  startAt: string;
+  endAt: string;
+}
+
+export interface Voucher extends Omit<VoucherBody, "description"> {
+  uuid: string;
+  code: string;
+  description: string | null;
+  usedCount: number;
+  isEnabled: boolean;
+  createdAt?: string;
+  createdBy?: string | null;
+}
+
+export function searchVouchers(
+  token: string,
+  params: {
+    code?: string;
+    enabled?: boolean | null;
+    page?: number;
+    size?: number;
+    sortBy?: string;
+    sortType?: "asc" | "desc";
+  },
+) {
+  return requestJson<PageResult<Voucher>>(
+    `/management/vouchers/search${buildQuery({ ...params, enabled: params.enabled ?? undefined })}`,
+    { token },
+  );
+}
+
+export function createVoucher(token: string, body: VoucherBody & { code: string }) {
+  return requestJson<void>("/management/vouchers", {
+    method: "POST",
+    token,
+    body,
+    headers: { "Idempotency-Key": crypto.randomUUID() },
+  });
+}
+
+export function updateVoucher(token: string, uuid: string, body: VoucherBody) {
+  return requestJson<void>(`/management/vouchers/${uuid}`, { method: "PUT", token, body });
+}
+
+export function updateVoucherStatus(token: string, uuid: string, status: "ACTIVE" | "INACTIVE") {
+  return requestJson<void>(`/management/vouchers/${uuid}/${status}`, { method: "PATCH", token });
 }

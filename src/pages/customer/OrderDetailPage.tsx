@@ -254,12 +254,22 @@ export function OrderDetailPage() {
                 <span className="font-medium">Phương thức:</span> {order.paymentMethod}
               </p>
               <p>
+                <span className="font-medium">Tiền hàng:</span>{" "}
+                {formatCurrency(order.totalPrice, "VND")}
+              </p>
+              <p>
                 <span className="font-medium">Phí vận chuyển:</span>{" "}
                 {formatCurrency(order.shippingFee, "VND")}
               </p>
+              {order.voucherCode && (
+                <p>
+                  <span className="font-medium">Giảm giá ({order.voucherCode}):</span>{" "}
+                  -{formatCurrency(order.discountAmount, "VND")}
+                </p>
+              )}
               <div className="flex items-center justify-between border-t border-slate-100 pt-2 text-base font-semibold text-slate-900">
                 <span>Tổng cộng</span>
-                <span>{formatCurrency(order.totalPrice, "VND")}</span>
+                <span>{formatCurrency(order.payableAmount, "VND")}</span>
               </div>
             </div>
           </section>

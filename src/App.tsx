@@ -39,6 +39,7 @@ const BrandPage = lazyNamed(() => import("./pages/admin/BrandPage"), "BrandPage"
 const CategoryPage = lazyNamed(() => import("./pages/admin/CategoryPage"), "CategoryPage");
 const ProductsPage = lazyNamed(() => import("./pages/admin/ProductsPage"), "ProductsPage");
 const ProductFormPage = lazyNamed(() => import("./pages/admin/ProductFormPage"), "ProductFormPage");
+const VoucherPage = lazyNamed(() => import("./pages/admin/VoucherPage"), "VoucherPage");
 const AdminOrdersPage = lazyNamed(() => import("./pages/admin/OrdersPage"), "OrdersPage");
 
 export const router = createBrowserRouter(
@@ -78,6 +79,7 @@ export const router = createBrowserRouter(
           <Route path="products/new" element={page(<ProductFormPage />)} />
           <Route path="products/:id/edit" element={page(<ProductFormPage />)} />
           <Route path="orders" element={page(<AdminOrdersPage />)} />
+          <Route path="vouchers" element={page(<VoucherPage />)} />
           <Route path="account" element={page(<AccountPage />)} />
         </Route>
       </Route>

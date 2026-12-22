@@ -124,9 +124,8 @@ export default function CartPage() {
       0,
     );
     const shippingFee = itemsTotal > 0 ? 30000 : 0;
-    const discount = 0;
-    const grandTotal = itemsTotal + shippingFee - discount;
-    return { itemsTotal, shippingFee, discount, grandTotal, totalQuantity };
+    const grandTotal = itemsTotal + shippingFee;
+    return { itemsTotal, shippingFee, grandTotal, totalQuantity };
   }, [items, selected]);
 
   return (
@@ -275,6 +274,7 @@ export default function CartPage() {
                   ₫{summary.itemsTotal.toLocaleString("vi-VN")}
                 </span>
               </div>
+              <div className="text-xs text-slate-500">Mã giảm giá được chọn ở bước thanh toán</div>
             </div>
             <div className="flex items-center gap-3">
               <div className="text-right">

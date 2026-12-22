@@ -148,7 +148,7 @@ export function OrdersPage() {
                     Đơn hàng #{order.orderUuid.substring(0, 8).toUpperCase()}
                   </p>
                   <p className="text-base font-semibold text-slate-900">
-                    {formatCurrency(order.totalPrice, "VND")}
+                    {formatCurrency(order.payableAmount, "VND")}
                   </p>
                 </div>
                 <span

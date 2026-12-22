@@ -316,7 +316,7 @@ export function OrdersPage() {
         columns={[
           { key: "order", label: "Mã đơn hàng", className: "min-w-[10rem] max-w-[12rem] whitespace-normal break-all" },
           { key: "products", label: "Sản phẩm", className: "min-w-[14rem] whitespace-normal" },
-          { key: "totalPrice", label: "Tổng tiền", sortable: true },
+          { key: "totalPrice", label: "Tiền hàng", sortable: true },
           { key: "status", label: "Trạng thái" },
           { key: "createdAt", label: "Ngày đặt", sortable: true },
           { key: "modifiedAt", label: "Cập nhật", sortable: true },
@@ -395,12 +395,22 @@ export function OrdersPage() {
             {/* Price Summary */}
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2">
               <div className="flex justify-between text-sm">
+                <span className="text-slate-500">Tiền hàng</span>
+                <span className="font-medium text-slate-700">{formatCurrency(detailOrder.totalPrice)}</span>
+              </div>
+              <div className="flex justify-between text-sm">
                 <span className="text-slate-500">Phí ship</span>
                 <span className="font-medium text-slate-700">{formatCurrency(detailOrder.shippingFee ?? 0)}</span>
               </div>
+              {detailOrder.voucherCode && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-slate-500">Giảm giá ({detailOrder.voucherCode})</span>
+                  <span className="font-medium text-slate-700">-{formatCurrency(detailOrder.discountAmount)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-sm font-semibold border-t border-slate-200 pt-2">
                 <span className="text-slate-700">Tổng cộng</span>
-                <span className="text-[var(--color-primary)]">{formatCurrency(detailOrder.totalPrice)}</span>
+                <span className="text-[var(--color-primary)]">{formatCurrency(detailOrder.payableAmount)}</span>
               </div>
             </div>
             
@@ -426,6 +436,7 @@ export function OrdersPage() {
               {detailOrder.status === "PENDING" && <button disabled={updatingStatus === "CONFIRMED"} onClick={() => handleStatusUpdate(detailOrder.orderUuid, "CONFIRMED")} className="flex items-center gap-2 rounded-2xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary)]/90 transition disabled:opacity-50">{updatingStatus === "CONFIRMED" && <RefreshCw className="h-4 w-4 animate-spin" />} Xác nhận đơn hàng</button>}
               {detailOrder.status === "CONFIRMED" && <button disabled={updatingStatus === "SHIPPING"} onClick={() => handleStatusUpdate(detailOrder.orderUuid, "SHIPPING")} className="flex items-center gap-2 rounded-2xl bg-cyan-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-cyan-700 transition disabled:opacity-50">{updatingStatus === "SHIPPING" && <RefreshCw className="h-4 w-4 animate-spin" />} Giao hàng</button>}
               {detailOrder.status === "SHIPPING" && <button disabled={updatingStatus === "DELIVERED"} onClick={() => handleStatusUpdate(detailOrder.orderUuid, "DELIVERED")} className="flex items-center gap-2 rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition disabled:opacity-50">{updatingStatus === "DELIVERED" && <RefreshCw className="h-4 w-4 animate-spin" />} Hoàn tất giao hàng</button>}
+              {["SHIPPING", "DELIVERED"].includes(detailOrder.status ?? "") && <button onClick={() => handleStatusUpdate(detailOrder.orderUuid, "RETURNED")} className="rounded-2xl border border-rose-200 bg-white px-5 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 transition">Trả hàng</button>}
               {["PENDING", "CONFIRMED"].includes(detailOrder.status ?? "") && <button disabled={updatingStatus === "CANCELLED"} onClick={() => handleStatusUpdate(detailOrder.orderUuid, "CANCELLED")} className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-white px-5 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 transition disabled:opacity-50">{updatingStatus === "CANCELLED" && <RefreshCw className="h-4 w-4 animate-spin" />} Hủy đơn hàng</button>}
             </div>
           </div>

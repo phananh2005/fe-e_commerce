@@ -4,6 +4,8 @@ import { useAuth } from "../../context/AuthContext";
 import * as customerApi from "../../lib/customerApi";
 import type { CartItem, OrderSummary } from "../../lib/cartTypes";
 import { useCart } from "../../context/CartContext";
+import { translateError } from "../../lib/i18n";
+import { VoucherPicker, type AppliedVoucher } from "../../components/VoucherPicker";
 
 const SHIPPING_OPTIONS = [
   { id: "express", label: "Hỏa tốc", fee: 50000, eta: "1-2 ngày" },
@@ -34,7 +36,6 @@ export default function CheckoutPage() {
     phoneNumber?: string;
     shippingAddress?: string;
     totalPrice?: number | string;
-    shippingFee?: number | string;
   };
 
   const [serverPreview, setServerPreview] = useState<ServerPreview | null>(
@@ -46,6 +47,9 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] =
     useState<(typeof PAYMENT_METHODS)[number]["id"]>("COD");
   const [submitting, setSubmitting] = useState(false);
+  const [voucher, setVoucher] = useState<AppliedVoucher | null>(null);
+  const [voucherError, setVoucherError] = useState("");
+  const [applyingVoucher, setApplyingVoucher] = useState(false);
 
   useEffect(() => {
     if (status === "checking") return;
@@ -97,8 +101,7 @@ export default function CheckoutPage() {
   const itemsTotal = useMemo(
     () =>
       serverPreview?.totalPrice != null
-        ? Number(serverPreview.totalPrice) -
-          Number(serverPreview.shippingFee ?? 0)
+        ? Number(serverPreview.totalPrice)
         : cartItems.reduce(
             (sum, it) => sum + it.variantPrice * it.cartItemQuantity,
             0,
@@ -106,16 +109,11 @@ export default function CheckoutPage() {
     [cartItems, serverPreview],
   );
 
-  const shippingFee = useMemo(
-    () =>
-      serverPreview?.shippingFee != null
-        ? Number(serverPreview.shippingFee)
-        : (SHIPPING_OPTIONS.find((opt) => opt.id === selectedShipping)?.fee ??
-          0),
-    [selectedShipping, serverPreview],
-  );
+  // The preview does not know the chosen shipping method (it always returns 0).
+  const shippingFee =
+    SHIPPING_OPTIONS.find((opt) => opt.id === selectedShipping)?.fee ?? 0;
 
-  const discount = useMemo(() => 0, []);
+  const discount = voucher?.discountAmount ?? 0;
 
   const grandTotal = itemsTotal + shippingFee - discount;
 
@@ -125,6 +123,27 @@ export default function CheckoutPage() {
     discount,
     grandTotal,
     totalQuantity: cartItems.reduce((sum, it) => sum + it.cartItemQuantity, 0),
+  };
+
+  const applyVoucher = async (code: string) => {
+    if (!token) return;
+    setApplyingVoucher(true);
+    setVoucherError("");
+    try {
+      const preview = await customerApi.previewOrder(
+        token,
+        cartItems.map((it) => ({
+          variantUuid: it.currentVariantUuid ?? "",
+          quantity: it.cartItemQuantity,
+        })),
+        code,
+      );
+      setVoucher({ code: preview.voucherCode, discountAmount: Number(preview.discountAmount) });
+    } catch (error) {
+      setVoucherError(translateError(error));
+    } finally {
+      setApplyingVoucher(false);
+    }
   };
 
   const handleCheckout = async () => {
@@ -138,6 +157,7 @@ export default function CheckoutPage() {
         shippingAddress: serverPreview?.shippingAddress || "",
         paymentMethod,
         shippingFee,
+        voucherCode: voucher?.code,
         items: cartItems.map((it) => ({
           variantUuid: it.currentVariantUuid ?? "",
           quantity: it.cartItemQuantity,
@@ -151,8 +171,8 @@ export default function CheckoutPage() {
       }
 
       window.alert("Đặt hàng thất bại. Vui lòng thử lại.");
-    } catch {
-      window.alert("Đặt hàng thất bại. Vui lòng thử lại.");
+    } catch (error) {
+      window.alert(`Đặt hàng thất bại. ${translateError(error)}`);
     } finally {
       setSubmitting(false);
     }
@@ -267,6 +287,16 @@ export default function CheckoutPage() {
               ))}
             </div>
           </section>
+
+          <VoucherPicker
+            token={token}
+            orderAmount={itemsTotal}
+            applied={voucher}
+            error={voucherError}
+            applying={applyingVoucher}
+            onApply={(code) => void applyVoucher(code)}
+            onRemove={() => setVoucher(null)}
+          />
 
           <section className="card p-4">
             <h2 className="font-semibold">Phương thức thanh toán</h2>

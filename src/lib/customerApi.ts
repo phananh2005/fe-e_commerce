@@ -337,12 +337,31 @@ export async function removeCartItems(token: string, uuids: string[]) {
 export async function previewOrder(
   token: string,
   items: Array<{ variantUuid: string; quantity: number }>,
+  voucherCode?: string,
 ) {
+  const query = voucherCode ? `?voucherCode=${encodeURIComponent(voucherCode)}` : "";
   // Docs mention GET with a body; POST is used because browsers drop GET bodies.
-  return authRequest<any>("/orders/preview", token, {
+  return authRequest<any>(`/orders/preview${query}`, token, {
     method: "POST",
     body: items,
   });
+}
+
+export interface CustomerVoucher {
+  code: string;
+  description: string | null;
+  type: "PERCENT" | "FIXED";
+  value: number;
+  maxDiscount: number | null;
+  minOrderValue: number;
+  endAt: string;
+  eligible: boolean;
+  discountAmount: number;
+}
+
+/** Vouchers the customer can still use; orderAmount is the items total. */
+export async function getAvailableVouchers(token: string, orderAmount: number) {
+  return (await authRequest<CustomerVoucher[] | null>(`/vouchers?orderAmount=${orderAmount}`, token)) ?? [];
 }
 
 export interface CheckoutPayload {
@@ -351,6 +370,7 @@ export interface CheckoutPayload {
   paymentMethod: string;
   shippingAddress: string;
   shippingFee: number;
+  voucherCode?: string;
   items: Array<{ variantUuid: string; quantity: number }>;
 }
 
@@ -377,6 +397,10 @@ export interface OrderSummaryResponse {
   orderUuid: string;
   status: string;
   totalPrice: number;
+  /** Items + shipping - discount; totalPrice is the items only. */
+  payableAmount: number;
+  discountAmount: number;
+  voucherCode: string | null;
   items: OrderItem[];
 }
 
@@ -395,6 +419,10 @@ export interface OrderDetailResponse {
   shippingFee: number;
   status: string;
   totalPrice: number;
+  /** Items + shipping - discount; totalPrice is the items only. */
+  payableAmount: number;
+  discountAmount: number;
+  voucherCode: string | null;
   cancellationReason: string;
   items: OrderItem[];
 }

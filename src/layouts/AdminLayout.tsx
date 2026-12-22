@@ -13,6 +13,7 @@ import {
   X,
   FolderTree,
   Tag,
+  TicketPercent,
 } from "lucide-react";
 import { useLocation, useNavigate, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -31,6 +32,7 @@ const navigationItems = [
   },
   { label: "Người dùng", path: "/admin/users", icon: Users },
   { label: "Đơn hàng", path: "/admin/orders", icon: ReceiptText },
+  { label: "Mã giảm giá", path: "/admin/vouchers", icon: TicketPercent },
   { label: "Thông tin tài khoản", path: "/admin/account", icon: UserCog },
 ];
 

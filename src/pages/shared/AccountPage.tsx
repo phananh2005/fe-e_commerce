@@ -513,7 +513,7 @@ function AccountContent() {
                           Đơn #{order.orderUuid.substring(0, 8).toUpperCase()}
                         </p>
                         <p className="text-base font-semibold text-slate-900">
-                          {formatCurrency(order.totalPrice, "VND")}
+                          {formatCurrency(order.payableAmount, "VND")}
                         </p>
                       </div>
                       <span
@@ -539,7 +539,7 @@ function AccountContent() {
                         </p>
                       </div>
                       <p className="text-sm font-semibold text-slate-900">
-                        {formatCurrency(order.totalPrice, "VND")}
+                        {formatCurrency(order.payableAmount, "VND")}
                       </p>
                     </div>
                   </div>
